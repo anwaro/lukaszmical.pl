@@ -114,7 +114,11 @@ export function contentMdxDynamicComponents(locale: Locale) {
                         <ProjectRow
                             key={project.id}
                             project={project}
-                            note={stackLine(project.stack)}
+                            note={stackLine(
+                                [...project.stack, project.period].filter(
+                                    Boolean,
+                                ) as string[],
+                            )}
                         />
                     ))}
                 </div>

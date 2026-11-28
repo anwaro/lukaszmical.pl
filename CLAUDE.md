@@ -121,7 +121,7 @@ a pipeline of small, single-responsibility **resolvers**.
   entry in the library **and** a component — the types fail the build otherwise.
 - **Homepage** is the `page` entry with the slug `homepage`, edited in
   `/admin/homepage` as block source. There is no fallback: without that entry `/`
-  is a 404. Its ready-to-paste source is in `content/pages/`.
+  is a 404.
 - **Translations**: `messages/<locale>/*.json` define which keys exist and their
   default values; the `messages` table holds the values and wins at runtime
   (`src/services/content/content-store.ts`). The message sync (`pnpm db:sync-messages`,
@@ -134,9 +134,7 @@ a pipeline of small, single-responsibility **resolvers**.
   translations (an empty one is hidden).
 - Saving translations expires the `cms-content` cache tag; rows changed
   directly in the database are not picked up until then.
-- `content/` holds ready-to-paste entries (pages, case studies, projects) as Markdown, one
-  file per entry and language; there is no content seed — entries are created in the
-  admin.
+- There is no content seed — entries are created in the admin.
 
 ## External services
 
