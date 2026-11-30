@@ -1,6 +1,12 @@
 import {describe, expect, it} from 'vitest';
 
-import {fileExtension, isImageAsset, mediaFileKind} from './media-file-kind';
+import {
+    fileExtension,
+    isAudioAsset,
+    isImageAsset,
+    isVideoAsset,
+    mediaFileKind,
+} from './media-file-kind';
 
 const asset = (key: string, contentType?: string) => ({
     key,
@@ -23,6 +29,28 @@ describe('isImageAsset', () => {
     it('is false for a non-image, content type or not', () => {
         expect(isImageAsset(asset('gtr_1.obj', 'text/plain'))).toBe(false);
         expect(isImageAsset(asset('gtr_1.obj'))).toBe(false);
+    });
+});
+
+describe('isVideoAsset', () => {
+    it('is true right after an upload, from its content type', () => {
+        expect(isVideoAsset(asset('clip.mp4', 'video/mp4'))).toBe(true);
+    });
+
+    it('falls back to the extension once listed, where R2 drops the content type', () => {
+        expect(isVideoAsset(asset('clip.webm'))).toBe(true);
+        expect(isVideoAsset(asset('song.mp3'))).toBe(false);
+    });
+});
+
+describe('isAudioAsset', () => {
+    it('is true right after an upload, from its content type', () => {
+        expect(isAudioAsset(asset('song.mp3', 'audio/mpeg'))).toBe(true);
+    });
+
+    it('falls back to the extension once listed, where R2 drops the content type', () => {
+        expect(isAudioAsset(asset('song.wav'))).toBe(true);
+        expect(isAudioAsset(asset('clip.mp4'))).toBe(false);
     });
 });
 

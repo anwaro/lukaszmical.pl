@@ -71,6 +71,8 @@ const OTHER_KIND: MediaFileKind = {
 // type, so once an asset is listed instead of just uploaded, this is the
 // only way left to tell an image apart from everything else.
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg']);
+const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov']);
+const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'ogg']);
 
 const KIND_BY_EXTENSION: Record<string, MediaFileKind> = {
     obj: MODEL_KIND,
@@ -103,6 +105,20 @@ export function isImageAsset(asset: MediaAsset): boolean {
         return asset.contentType.startsWith('image/');
     }
     return IMAGE_EXTENSIONS.has(fileExtension(asset.key));
+}
+
+export function isVideoAsset(asset: MediaAsset): boolean {
+    if (asset.contentType) {
+        return asset.contentType.startsWith('video/');
+    }
+    return VIDEO_EXTENSIONS.has(fileExtension(asset.key));
+}
+
+export function isAudioAsset(asset: MediaAsset): boolean {
+    if (asset.contentType) {
+        return asset.contentType.startsWith('audio/');
+    }
+    return AUDIO_EXTENSIONS.has(fileExtension(asset.key));
 }
 
 export function mediaFileKind(asset: MediaAsset): MediaFileKind {

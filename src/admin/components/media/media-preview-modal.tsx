@@ -6,7 +6,12 @@ import Image from 'next/image';
 
 import {Modal} from '@/admin/components/modal/modal';
 import {MediaFileIcon} from '@/admin/components/media/media-file-icon';
-import {isImageAsset, mediaFileKind} from '@/admin/components/media/media-file-kind';
+import {
+    isAudioAsset,
+    isImageAsset,
+    isVideoAsset,
+    mediaFileKind,
+} from '@/admin/components/media/media-file-kind';
 import {MediaPreviewActions} from '@/admin/components/media/media-preview-actions';
 import {MediaPreviewDetails} from '@/admin/components/media/media-preview-details';
 import {
@@ -58,6 +63,25 @@ export function MediaPreviewModal({asset, folders, onClose, onMoved}: Props) {
                             className="max-h-[60vh] w-auto max-w-full object-contain"
                             unoptimized={asset.key.endsWith('.svg')}
                         />
+                    </div>
+                ) : isVideoAsset(asset) ? (
+                    <div className="grid min-h-56 place-items-center rounded-xl bg-slate-950 p-4 md:min-h-96">
+                        {/* eslint-disable-next-line jsx-a11y/media-has-caption -- library assets carry no caption file */}
+                        <video
+                            src={asset.url}
+                            controls
+                            className="max-h-[60vh] w-auto max-w-full"
+                        />
+                    </div>
+                ) : isAudioAsset(asset) ? (
+                    <div className="flex min-h-56 flex-col items-center justify-center gap-4 rounded-xl bg-slate-50 p-4 md:min-h-96 dark:bg-slate-950">
+                        <MediaFileIcon
+                            asset={asset}
+                            className="size-28 rounded-2xl"
+                            iconSize="lg"
+                        />
+                        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+                        <audio src={asset.url} controls className="w-full max-w-sm" />
                     </div>
                 ) : (
                     <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl bg-slate-50 p-4 md:min-h-96 dark:bg-slate-950">
