@@ -3,6 +3,8 @@ import React, {DOMAttributes} from 'react';
 import Image from 'next/image';
 import {Folder} from 'lucide-react';
 
+import {MediaFileIcon} from '@/admin/components/media/media-file-icon';
+import {isImageAsset} from '@/admin/components/media/media-file-kind';
 import {
     folderHiddenCount,
     folderMosaicClassName,
@@ -42,20 +44,31 @@ export function MediaFolderTile({
         >
             {previews.length > 0 ? (
                 <div className={folderMosaicClassName(previews.length)}>
-                    {previews.map((asset, index) => (
-                        <Image
-                            key={asset.key}
-                            src={asset.url}
-                            alt=""
-                            width={120}
-                            height={90}
-                            className={folderMosaicItemClassName(
-                                previews.length,
-                                index,
-                            )}
-                            unoptimized={asset.key.endsWith('.svg')}
-                        />
-                    ))}
+                    {previews.map((asset, index) =>
+                        isImageAsset(asset) ? (
+                            <Image
+                                key={asset.key}
+                                src={asset.url}
+                                alt=""
+                                width={120}
+                                height={90}
+                                className={folderMosaicItemClassName(
+                                    previews.length,
+                                    index,
+                                )}
+                                unoptimized={asset.key.endsWith('.svg')}
+                            />
+                        ) : (
+                            <MediaFileIcon
+                                key={asset.key}
+                                asset={asset}
+                                className={folderMosaicItemClassName(
+                                    previews.length,
+                                    index,
+                                )}
+                            />
+                        ),
+                    )}
                     {hidden > 0 && (
                         <span className="pointer-events-none absolute right-0 bottom-0 grid size-[calc(50%-1px)] place-items-center bg-slate-950/60 text-sm font-semibold text-white tabular-nums">
                             +{hidden}

@@ -3,6 +3,8 @@ import React from 'react';
 import Image from 'next/image';
 import {LoaderCircle} from 'lucide-react';
 
+import {isImageAsset} from '@/admin/components/media/media-file-kind';
+import {MediaFileIcon} from '@/admin/components/media/media-file-icon';
 import {mediaFileTileClassName} from '@/admin/components/media/media-file-tile-model';
 import {fileFolderLabel} from '@/admin/components/media/media-grid-model';
 import {baseName} from '@/services/media/media-path';
@@ -41,14 +43,21 @@ export function MediaFileTile({
             onClick={() => onOpen(asset)}
         >
             <span className="relative block">
-                <Image
-                    src={asset.url}
-                    alt=""
-                    width={120}
-                    height={90}
-                    className="pointer-events-none h-20 w-full rounded-lg object-cover"
-                    unoptimized={asset.key.endsWith('.svg')}
-                />
+                {isImageAsset(asset) ? (
+                    <Image
+                        src={asset.url}
+                        alt=""
+                        width={120}
+                        height={90}
+                        className="pointer-events-none h-20 w-full rounded-lg object-cover"
+                        unoptimized={asset.key.endsWith('.svg')}
+                    />
+                ) : (
+                    <MediaFileIcon
+                        asset={asset}
+                        className="h-20 w-full rounded-lg"
+                    />
+                )}
                 {isMoving && (
                     <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/60 dark:bg-slate-900/60">
                         <LoaderCircle
