@@ -7,7 +7,6 @@ import {FolderPlus} from 'lucide-react';
 import {createMediaFolderAction} from '@/admin/actions/create-media-folder-action';
 import {Button} from '@/admin/components/button/button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
-import {mediaNewFolderTileClassName} from '@/admin/components/media/media-grid-model';
 import {useMediaLibrary} from '@/admin/media/media-library-provider';
 
 type Props = {
@@ -15,9 +14,9 @@ type Props = {
     parent: string | null;
 };
 
-// The last tile of the grid: click it, type a name, Enter (Escape cancels).
-// The folder is kept by an empty marker object until it's deleted.
-export function MediaNewFolderTile({parent}: Props) {
+// Above the search: click, type a name, Enter (Escape cancels). The folder
+// is kept by an empty marker object until it's deleted.
+export function MediaNewFolderButton({parent}: Props) {
     const {addFolder} = useMediaLibrary();
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -37,20 +36,20 @@ export function MediaNewFolderTile({parent}: Props) {
 
     if (!editing) {
         return (
-            <button
-                type="button"
-                className={mediaNewFolderTileClassName()}
+            <Button
+                variant="secondary"
+                size="sm"
+                icon={FolderPlus}
                 onClick={() => setEditing(true)}
             >
-                <FolderPlus className="size-7" strokeWidth={1.4} aria-hidden />
                 Nowy folder
-            </button>
+            </Button>
         );
     }
 
     return (
         <form
-            className="col-span-2 flex flex-col gap-2 rounded-lg border border-slate-200 p-2 dark:border-slate-800"
+            className="flex flex-wrap items-center gap-2"
             onSubmit={(event) => {
                 event.preventDefault();
                 const form = new FormData(event.currentTarget);
@@ -71,7 +70,7 @@ export function MediaNewFolderTile({parent}: Props) {
             <input type="hidden" name="parent" value={parent ?? ''} />
             <input
                 ref={inputRef}
-                className={fieldInputClassName()}
+                className={fieldInputClassName('w-56')}
                 name="name"
                 placeholder="Nazwa folderu"
                 aria-label="Nazwa nowego folderu"
@@ -84,22 +83,22 @@ export function MediaNewFolderTile({parent}: Props) {
                     }
                 }}
             />
+            <Button
+                variant="secondary"
+                size="sm"
+                disabled={isPending}
+                onClick={close}
+            >
+                Anuluj
+            </Button>
+            <Button size="sm" type="submit" loading={isPending}>
+                Utwórz
+            </Button>
             {error && (
-                <p className="text-xs text-rose-700 dark:text-rose-300">{error}</p>
+                <span className="text-xs text-rose-700 dark:text-rose-300">
+                    {error}
+                </span>
             )}
-            <div className="grid grid-cols-2 gap-2">
-                <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={isPending}
-                    onClick={close}
-                >
-                    Anuluj
-                </Button>
-                <Button size="sm" type="submit" loading={isPending}>
-                    Utwórz
-                </Button>
-            </div>
         </form>
     );
 }

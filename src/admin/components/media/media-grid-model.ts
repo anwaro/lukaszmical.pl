@@ -32,15 +32,30 @@ export function isEmptyFolder(assets: MediaAsset[], folder: string): boolean {
     return folderPreview(assets, folder, 0).total === 0;
 }
 
-// The "new folder" tile closes the list: shown while browsing (not while
-// searching), on the last page only.
-export function showNewFolderTile(
-    canManageFolders: boolean,
-    query: string,
-    page: number,
-    pageCount: number,
-): boolean {
-    return canManageFolders && !query && page >= pageCount - 1;
+// The "add file" tile closes the list: shown while browsing (not while
+// searching — an upload goes to the current folder), on the last page only.
+export function showUploadTile(query: string, page: number, pageCount: number) {
+    return !query && page >= pageCount - 1;
+}
+
+export function emptyGridMessage(folder: string | null, query: string): string {
+    if (query) {
+        return 'Nie znaleziono plików.';
+    }
+    return folder === null
+        ? 'Nie ma jeszcze żadnych plików.'
+        : 'Ten folder jest pusty.';
+}
+
+export function dropOverlayMessage(folder: string | null): string {
+    return folder === null
+        ? 'Upuść pliki, aby dodać je do katalogu głównego'
+        : `Upuść pliki, aby dodać je do folderu „${folder}”`;
+}
+
+// The line under a search result's name: where the file lives.
+export function fileFolderLabel(key: string): string {
+    return folderOf(key)?.split('/').join(' / ') ?? 'Katalog główny';
 }
 
 export function mediaBreadcrumbItemClassName(
@@ -57,15 +72,15 @@ export function mediaBreadcrumbItemClassName(
     );
 }
 
-export function mediaNewFolderTileClassName(): string {
+export function mediaUploadTileClassName(): string {
     return clsx(
-        'flex min-h-29 flex-col items-center justify-center gap-1 rounded-lg',
+        'relative flex min-h-29 flex-col items-center justify-center gap-1 rounded-lg',
         'border border-dashed border-slate-300 p-1.5 text-center',
         'text-xs font-medium text-slate-500',
         'hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700',
         'dark:border-slate-700 dark:text-slate-400',
         'dark:hover:border-blue-500 dark:hover:bg-blue-500/10 dark:hover:text-blue-300',
-        'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2',
-        'focus-visible:outline-blue-500',
+        'cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2',
+        'has-focus-visible:outline-blue-500',
     );
 }

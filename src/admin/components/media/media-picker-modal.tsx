@@ -4,7 +4,6 @@ import React, {useMemo, useState} from 'react';
 
 import {Modal} from '@/admin/components/modal/modal';
 import {MediaGrid} from '@/admin/components/media/media-grid';
-import {MediaUploadButton} from '@/admin/components/media/media-upload-button';
 import {useMediaLibrary} from '@/admin/media/media-library-provider';
 import {allFolders} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
@@ -33,11 +32,6 @@ export function MediaPickerModal({open, onClose, onSelect}: Props) {
 
     return (
         <Modal open={open} onClose={onClose} title="Biblioteka mediów" size="lg">
-            <MediaUploadButton
-                className="mb-4"
-                folder={folder}
-                onUploaded={select}
-            />
             <MediaGrid
                 assets={assets}
                 folders={folders}
@@ -45,6 +39,7 @@ export function MediaPickerModal({open, onClose, onSelect}: Props) {
                 folder={folder}
                 onFolderChange={setFolder}
                 onSelect={select}
+                onUploaded={select}
             />
         </Modal>
     );

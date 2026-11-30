@@ -5,7 +5,6 @@ import React, {useMemo, useState} from 'react';
 import {moveMediaAction} from '@/admin/actions/move-media-action';
 import {MediaGrid} from '@/admin/components/media/media-grid';
 import {MediaPreviewModal} from '@/admin/components/media/media-preview-modal';
-import {MediaUploadButton} from '@/admin/components/media/media-upload-button';
 import {noticeDangerClassName} from '@/admin/components/notice-class-name';
 import {useMediaLibrary} from '@/admin/media/media-library-provider';
 import {allFolders} from '@/services/media/media-path';
@@ -48,7 +47,6 @@ export function MediaLibraryView() {
 
     return (
         <div>
-            <MediaUploadButton className="mb-4" folder={folder} />
             {notice && <p className={noticeDangerClassName('mb-4')}>{notice}</p>}
             <MediaGrid
                 assets={assets}
