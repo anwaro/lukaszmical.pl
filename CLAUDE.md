@@ -165,6 +165,9 @@ a pipeline of small, single-responsibility **resolvers**.
 ## External services
 
 - **Cloudflare R2** — asset storage via `@aws-sdk/client-s3`.
+  It also holds the heavy media of the legacy projects (mp3player songs, car3d model),
+  uploaded with `pnpm assets:upload-legacy` and proxied from their old `/projects/...`
+  URLs by the `rewrites()` in `next.config.mjs`.
 - Secrets live in `.env.local` (git-ignored). Never commit keys or print their values.
 
 ## Notes

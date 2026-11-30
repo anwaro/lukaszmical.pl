@@ -4,14 +4,23 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    // async rewrites() {
-    //     return [
-    //         {
-    //             source: '/:locale(en|pl)/projects/:name',
-    //             destination: '/api/projects/show',
-    //         },
-    //     ];
-    // },
+    // Heavy media of the legacy projects lives in R2 (img.lukaszmical.pl),
+    // uploaded with scripts/upload-legacy-assets.ts. Proxying keeps them on
+    // this origin, so the old scripts need no CORS (Web Audio in mp3player,
+    // WebGL textures in car3d) and no URL changes.
+    async rewrites() {
+        const r2 = process.env.R2_BUCKET_PUBLIC_URL;
+        return [
+            {
+                source: '/projects/mp3player/songs/:file',
+                destination: `${r2}/projects/mp3player/songs/:file`,
+            },
+            {
+                source: '/projects/car3d/image/:file(gtr_1\\.obj|UV_Grid_Sm\\.jpg)',
+                destination: `${r2}/projects/car3d/image/:file`,
+            },
+        ];
+    },
     // transpilePackages: ['next-mdx-remote'],
     async redirects() {
         return [
