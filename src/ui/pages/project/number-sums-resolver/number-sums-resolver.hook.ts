@@ -11,6 +11,7 @@ import {
 
 import {NumberSumsResolverController} from '@/services/projects/number-sums-resolver/controller';
 import {NumberSumsResolverCanvas} from '@/services/projects/number-sums-resolver/canvas/canvas-renderer';
+import {urlToFile} from '@/utils/url-to-file';
 
 export function usePageNumberSumsResolver() {
     const canvas = useRef<HTMLCanvasElement>(null!);
@@ -41,6 +42,19 @@ export function usePageNumberSumsResolver() {
         [app],
     );
 
+    const onExampleChange = useCallback<ChangeEventHandler<HTMLSelectElement>>(
+        (event) => {
+            const {value: url, options, selectedIndex} = event.target;
+            if (!url) {
+                return;
+            }
+            const name = options[selectedIndex].text;
+            urlToFile(url, name).then((file) => app.onFileSelect(file));
+            event.target.value = '';
+        },
+        [app],
+    );
+
     return {
         canvasBg,
         canvas,
@@ -52,5 +66,6 @@ export function usePageNumberSumsResolver() {
         cells: store.cells,
         groups: store.groups,
         onFileChange,
+        onExampleChange,
     };
 }
