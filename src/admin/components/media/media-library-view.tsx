@@ -8,14 +8,18 @@ import {MediaPreviewModal} from '@/admin/components/media/media-preview-modal';
 import {MediaUploadButton} from '@/admin/components/media/media-upload-button';
 import {noticeDangerClassName} from '@/admin/components/notice-class-name';
 import {useMediaLibrary} from '@/admin/media/media-library-provider';
-import {distinctFolders} from '@/services/media/media-path';
+import {allFolders} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
 
 import {withMovingKey, withoutMovingKey} from './media-library-view-model';
 
 export function MediaLibraryView() {
-    const {assets, replaceAsset} = useMediaLibrary();
-    const folders = useMemo(() => distinctFolders(assets), [assets]);
+    const {assets, folders: keptFolders, replaceAsset} = useMediaLibrary();
+    const folders = useMemo(
+        () => allFolders(assets, keptFolders),
+        [assets, keptFolders],
+    );
+    const [folder, setFolder] = useState<string | null>(null);
     const [selected, setSelected] = useState<MediaAsset | null>(null);
     // A failed drag-and-drop move; the preview reports its own errors.
     const [notice, setNotice] = useState<string | null>(null);
@@ -44,11 +48,14 @@ export function MediaLibraryView() {
 
     return (
         <div>
-            <MediaUploadButton className="mb-4" />
+            <MediaUploadButton className="mb-4" folder={folder} />
             {notice && <p className={noticeDangerClassName('mb-4')}>{notice}</p>}
             <MediaGrid
                 assets={assets}
+                folders={folders}
                 mode="manage"
+                folder={folder}
+                onFolderChange={setFolder}
                 onMoveAsset={onMoveAsset}
                 movingKeys={movingKeys}
                 onSelect={setSelected}

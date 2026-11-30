@@ -3,6 +3,7 @@
 import {updateTag} from 'next/cache';
 import {z} from 'zod';
 
+import {sanitizeFolder} from '@/services/media/media-path';
 import {MediaService} from '@/services/media/media-service';
 import {MEDIA_TAG} from '@/services/media/media-store';
 import {MediaAsset} from '@/types/media';
@@ -31,6 +32,8 @@ const uploadMediaSchema = z.object({
         .refine((file) => file.size <= MAX_SIZE, {
             message: 'Plik jest większy niż 10 MB',
         }),
+    // The folder the library is browsing — empty (or absent) for the root.
+    folder: z.string().optional(),
 });
 
 export const uploadMediaAction = async (
@@ -46,10 +49,13 @@ export const uploadMediaAction = async (
             error: parsed.error.issues[0]?.message ?? 'Nieprawidłowe żądanie',
         };
     }
-    const {file} = parsed.data;
+    const {file, folder} = parsed.data;
 
     try {
-        const asset = await new MediaService().upload(file);
+        const asset = await new MediaService().upload(
+            file,
+            sanitizeFolder(folder ?? ''),
+        );
         updateTag(MEDIA_TAG);
         return {status: 'success', asset};
     } catch (error) {

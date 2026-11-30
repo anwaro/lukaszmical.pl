@@ -19,10 +19,12 @@ type Props = {
     // Called after a successful upload, in addition to adding the asset to
     // the shared library (e.g. the picker modal auto-selects it).
     onUploaded?: (asset: MediaAsset) => void;
+    // Uploads land in the folder being browsed; null is the root.
+    folder?: string | null;
     className?: string;
 };
 
-export function MediaUploadButton({onUploaded, className}: Props) {
+export function MediaUploadButton({onUploaded, folder, className}: Props) {
     const {addAsset} = useMediaLibrary();
     const [state, formAction, isPending] = useActionState(uploadMediaAction, {
         status: undefined,
@@ -64,6 +66,7 @@ export function MediaUploadButton({onUploaded, className}: Props) {
                         }
                         const form = new FormData();
                         form.append('file', file, file.name);
+                        form.append('folder', folder ?? '');
                         startTransition(() => formAction(form));
                     }}
                 />

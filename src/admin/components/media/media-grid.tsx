@@ -2,29 +2,42 @@
 
 import React, {useMemo, useState} from 'react';
 
-import {clsx} from 'clsx';
-import {ArrowLeft} from 'lucide-react';
-
 import {Button} from '@/admin/components/button/button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
+import {MediaBreadcrumb} from '@/admin/components/media/media-breadcrumb';
+import {MediaDeleteFolderButton} from '@/admin/components/media/media-delete-folder-button';
 import {MediaFileTile} from '@/admin/components/media/media-file-tile';
 import {MediaFolderTile} from '@/admin/components/media/media-folder-tile';
+import {
+    dropTargetId,
+    gridAssets,
+    isEmptyFolder,
+    showNewFolderTile,
+} from '@/admin/components/media/media-grid-model';
+import {MediaNewFolderTile} from '@/admin/components/media/media-new-folder-tile';
 import {usePagination} from '@/admin/components/pagination/use-pagination';
-import {distinctFolders, folderOf, folderPreview} from '@/services/media/media-path';
+import {
+    childFolders,
+    folderName,
+    folderOf,
+    folderPreview,
+} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
-
-// The drop-target id for "back to the root" — distinct from every real
-// folder name, which `sanitizeFolder` never produces (it strips `_`).
-const ROOT_DROP_TARGET = '_root_';
 
 type Props = {
     assets: MediaAsset[];
+    // Every folder of the library (`allFolders`), at any depth.
+    folders: string[];
     mode: 'manage' | 'pick';
+    // The folder being browsed (null: the root) — owned by the caller, so
+    // an upload next to the grid lands in it.
+    folder: string | null;
+    onFolderChange: (folder: string | null) => void;
     limit?: number;
     // Pick mode: choose the file; manage mode: open its preview.
     onSelect?: (asset: MediaAsset) => void;
-    // Manage mode only: dragging a tile onto a folder (or back up to the
-    // root breadcrumb) moves it there.
+    // Manage mode only: dragging a tile onto a folder (or up to a
+    // breadcrumb) moves it there.
     onMoveAsset?: (asset: MediaAsset, folder: string | null) => void;
     // Manage mode only: keys of the assets being moved right now — their
     // tiles show a spinner and can't be dragged again.
@@ -33,35 +46,34 @@ type Props = {
 
 // A thumbnail grid over the media library, paginated client-side like
 // `BaseTable` — the whole (cached) bucket listing is already in memory.
-// Folders are browsed like a file manager: tiles at the root, one level
-// deep, with drag-and-drop onto a folder tile to move a file into it.
+// Folders are browsed like a file manager, at any depth: subfolder tiles
+// first, then files, with drag and drop onto a folder tile or a breadcrumb
+// to move a file. In manage mode the grid ends with a "new folder" tile,
+// and an empty folder can be deleted.
 export function MediaGrid({
     assets,
+    folders,
     mode,
+    folder,
+    onFolderChange,
     limit = 24,
     onSelect,
     onMoveAsset,
     movingKeys,
 }: Props) {
     const [query, setQuery] = useState('');
-    const [folder, setFolder] = useState<string | null>(null);
     const [dragOver, setDragOver] = useState<string | null>(null);
 
-    const folders = useMemo(() => distinctFolders(assets), [assets]);
-    const showFolders = !query && folder === null && folders.length > 0;
     const canDrag = mode === 'manage' && Boolean(onMoveAsset);
-
-    // A search looks across every folder; with no query, the grid is scoped
-    // to the current one (folders are navigated, not filtered by typing).
-    const filtered = useMemo(() => {
-        const needle = query.toLowerCase();
-        return assets.filter((asset) => {
-            if (!asset.key.toLowerCase().includes(needle)) {
-                return false;
-            }
-            return query !== '' || folderOf(asset.key) === folder;
-        });
-    }, [assets, query, folder]);
+    const canManageFolders = mode === 'manage';
+    const subfolders = useMemo(
+        () => (query ? [] : childFolders(folders, folder)),
+        [folders, folder, query],
+    );
+    const filtered = useMemo(
+        () => gridAssets(assets, query, folder),
+        [assets, query, folder],
+    );
 
     const {
         page,
@@ -69,12 +81,23 @@ export function MediaGrid({
         pageCount,
         pageItems: shown,
     } = usePagination(filtered, limit);
+    const withNewFolder = showNewFolderTile(
+        canManageFolders,
+        query,
+        page,
+        pageCount,
+    );
+
+    const navigate = (target: string | null) => {
+        onFolderChange(target);
+        setPage(0);
+    };
 
     const dropTargetProps = (target: string | null) => {
         if (!canDrag) {
             return {};
         }
-        const id = target ?? ROOT_DROP_TARGET;
+        const id = dropTargetId(target);
         return {
             onDragOver: (event: React.DragEvent) => event.preventDefault(),
             onDragEnter: () => setDragOver(id),
@@ -96,6 +119,8 @@ export function MediaGrid({
         };
     };
 
+    const isEmpty = filtered.length === 0 && subfolders.length === 0;
+
     return (
         <div>
             <input
@@ -107,53 +132,44 @@ export function MediaGrid({
                     setPage(0);
                 }}
             />
-            {!query && folder !== null && (
-                <button
-                    type="button"
-                    className={clsx(
-                        'mb-4 flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium',
-                        'text-slate-500 hover:bg-slate-100 hover:text-slate-700',
-                        'dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200',
-                        dragOver === ROOT_DROP_TARGET &&
-                            'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300',
-                    )}
-                    onClick={() => {
-                        setFolder(null);
-                        setPage(0);
-                    }}
-                    {...dropTargetProps(null)}
-                >
-                    <ArrowLeft
-                        className="size-4 shrink-0"
-                        strokeWidth={1.8}
-                        aria-hidden
+            {!query && (folder !== null || folders.length > 0) && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <MediaBreadcrumb
+                        folder={folder}
+                        dragOver={dragOver}
+                        onNavigate={navigate}
+                        dropTargetProps={dropTargetProps}
                     />
-                    Wszystkie pliki
-                    <span className="font-normal text-slate-400 dark:text-slate-500">
-                        / {folder}
-                    </span>
-                </button>
-            )}
-            {filtered.length === 0 && !showFolders ? (
-                <p className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
-                    Nie ma jeszcze żadnych plików.
-                </p>
-            ) : (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
-                    {showFolders &&
-                        folders.map((name) => (
-                            <MediaFolderTile
-                                key={name}
-                                name={name}
-                                {...folderPreview(assets, name)}
-                                isDragOver={dragOver === name}
-                                onOpen={() => {
-                                    setFolder(name);
-                                    setPage(0);
-                                }}
-                                dropTargetProps={dropTargetProps(name)}
+                    {canManageFolders &&
+                        folder !== null &&
+                        isEmptyFolder(assets, folder) && (
+                            <MediaDeleteFolderButton
+                                key={folder}
+                                folder={folder}
+                                onDeleted={navigate}
                             />
-                        ))}
+                        )}
+                </div>
+            )}
+            {isEmpty && (
+                <p className="px-4 py-10 text-center text-slate-500 dark:text-slate-400">
+                    {folder === null || query
+                        ? 'Nie ma jeszcze żadnych plików.'
+                        : 'Ten folder jest pusty.'}
+                </p>
+            )}
+            {(!isEmpty || withNewFolder) && (
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
+                    {subfolders.map((path) => (
+                        <MediaFolderTile
+                            key={path}
+                            name={folderName(path)}
+                            {...folderPreview(assets, path)}
+                            isDragOver={dragOver === path}
+                            onOpen={() => navigate(path)}
+                            dropTargetProps={dropTargetProps(path)}
+                        />
+                    ))}
                     {shown.map((asset) => (
                         <MediaFileTile
                             key={asset.key}
@@ -163,6 +179,9 @@ export function MediaGrid({
                             onOpen={(item) => onSelect?.(item)}
                         />
                     ))}
+                    {withNewFolder && (
+                        <MediaNewFolderTile key={folder} parent={folder} />
+                    )}
                 </div>
             )}
             {pageCount > 1 && (
