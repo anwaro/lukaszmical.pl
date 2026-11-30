@@ -121,6 +121,23 @@ export function isAudioAsset(asset: MediaAsset): boolean {
     return AUDIO_EXTENSIONS.has(fileExtension(asset.key));
 }
 
+// What the preview panel can actually show for the file, in one call —
+// keeps the modal from chaining the three isXAsset checks itself.
+export type MediaPreviewKind = 'image' | 'video' | 'audio' | 'other';
+
+export function mediaPreviewKind(asset: MediaAsset): MediaPreviewKind {
+    if (isImageAsset(asset)) {
+        return 'image';
+    }
+    if (isVideoAsset(asset)) {
+        return 'video';
+    }
+    if (isAudioAsset(asset)) {
+        return 'audio';
+    }
+    return 'other';
+}
+
 export function mediaFileKind(asset: MediaAsset): MediaFileKind {
     return KIND_BY_EXTENSION[fileExtension(asset.key)] ?? OTHER_KIND;
 }

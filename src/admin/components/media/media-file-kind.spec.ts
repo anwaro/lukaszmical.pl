@@ -6,6 +6,7 @@ import {
     isImageAsset,
     isVideoAsset,
     mediaFileKind,
+    mediaPreviewKind,
 } from './media-file-kind';
 
 const asset = (key: string, contentType?: string) => ({
@@ -61,6 +62,15 @@ describe('fileExtension', () => {
 
     it('is empty without a dot', () => {
         expect(fileExtension('projects/car3d/README')).toBe('');
+    });
+});
+
+describe('mediaPreviewKind', () => {
+    it('picks the one kind the preview panel can show inline', () => {
+        expect(mediaPreviewKind(asset('photo.jpg', 'image/jpeg'))).toBe('image');
+        expect(mediaPreviewKind(asset('clip.mp4', 'video/mp4'))).toBe('video');
+        expect(mediaPreviewKind(asset('song.mp3', 'audio/mpeg'))).toBe('audio');
+        expect(mediaPreviewKind(asset('gtr_1.obj'))).toBe('other');
     });
 });
 
