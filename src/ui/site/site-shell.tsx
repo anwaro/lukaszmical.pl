@@ -1,6 +1,6 @@
 import React from 'react';
 
-import NextLink from 'next/link';
+import {cacheLife} from 'next/cache';
 import {getTranslations} from 'next-intl/server';
 import {clsx} from 'clsx';
 
@@ -8,13 +8,21 @@ import {LocaleSwitch} from './locale-switch';
 
 import {Link} from '@/navigation';
 
+// `new Date()` is an "unstable" value Cache Components refuses to bake into a
+// prerender — cache it instead, it only needs to change once a year.
+async function currentYear(): Promise<number> {
+    'use cache';
+    cacheLife('days');
+    return new Date().getFullYear();
+}
+
 type Section = 'caseStudies' | 'projects';
 
 type Props = PWC<{
     active?: Section;
-    // Admin edit link for the current entry, shown when logged in. The admin
-    // section lives outside `[locale]`, so this uses a plain (non-localized) link.
-    editHref?: string;
+    // Suspense-wrapped <AdminEditLink>, kept dynamic so the rest of the shell
+    // can stay cached — see `AdminEditLink`.
+    editSlot?: React.ReactNode;
 }>;
 
 function Logo({label}: {label: string}) {
@@ -35,7 +43,7 @@ function Logo({label}: {label: string}) {
     );
 }
 
-export async function SiteShell({children, active, editHref}: Props) {
+export async function SiteShell({children, active, editSlot}: Props) {
     const t = await getTranslations('common');
 
     const nav: {href: string; label: string; section?: Section}[] = [
@@ -82,21 +90,14 @@ export async function SiteShell({children, active, editHref}: Props) {
                         </Link>
                     ))}
                     <LocaleSwitch />
-                    {editHref && (
-                        <NextLink
-                            href={editHref}
-                            className="py-3 text-accent hover:text-fg"
-                        >
-                            {t('editPage')}
-                        </NextLink>
-                    )}
+                    {editSlot}
                 </nav>
             </header>
 
             <main>{children}</main>
 
             <footer className="flex flex-wrap justify-between gap-x-8 gap-y-2 pt-7 pb-9 font-term text-[13px] text-muted">
-                <span>{t('footer.copyright', {year: new Date().getFullYear()})}</span>
+                <span>{t('footer.copyright', {year: await currentYear()})}</span>
                 <span className="flex flex-wrap gap-x-7 gap-y-1">
                     {links.map((link) => (
                         <a

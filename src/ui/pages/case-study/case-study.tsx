@@ -1,8 +1,9 @@
-import React from 'react';
+import React, {Suspense} from 'react';
 
 import {getTranslations} from 'next-intl/server';
 
 import {EntryListItem, LocalizedEntry} from '@/types/entry';
+import {AdminEditLink} from '@/ui/site/admin-edit-link';
 import {ContentMdx} from '@/ui/site/content-mdx';
 import {ProductIcon, Prompt, stackLine} from '@/ui/site/site-parts';
 import {SiteShell} from '@/ui/site/site-shell';
@@ -14,7 +15,6 @@ type Props = {
     // 1-based position on the case studies list.
     position: number;
     next: EntryListItem | null;
-    editHref?: string;
 };
 
 // "label: value" lines from the CMS, appended to the fixed facts.
@@ -30,7 +30,7 @@ function displayUrl(url: string) {
     return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
-export async function PageCaseStudy({caseStudy, position, next, editHref}: Props) {
+export async function PageCaseStudy({caseStudy, position, next}: Props) {
     const t = await getTranslations('caseStudies');
 
     const facts: [string, React.ReactNode][] = [
@@ -55,7 +55,14 @@ export async function PageCaseStudy({caseStudy, position, next, editHref}: Props
     ];
 
     return (
-        <SiteShell active="caseStudies" editHref={editHref}>
+        <SiteShell
+            active="caseStudies"
+            editSlot={
+                <Suspense fallback={null}>
+                    <AdminEditLink entryId={caseStudy.id} />
+                </Suspense>
+            }
+        >
             <section className="flex flex-col gap-7 pt-[clamp(32px,5vw,64px)] pb-[clamp(32px,5vw,56px)]">
                 <Link href="/case-studies" className="self-start py-3">
                     <Prompt>

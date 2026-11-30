@@ -3,6 +3,7 @@ import type {Metadata} from 'next';
 import React from 'react';
 
 import {notFound} from 'next/navigation';
+import {setRequestLocale} from 'next-intl/server';
 
 import {Locale} from '@/types/locale';
 import {JsonLd} from '@/ui/components/seo/json-ld';
@@ -24,18 +25,18 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function Page({params}: Props) {
     const {locale} = await params;
-    const visible = await service.getVisibleEntry(locale);
+    setRequestLocale(locale);
 
-    if (!visible) {
+    const page = await service.getVisibleEntry(locale);
+
+    if (!page) {
         notFound();
     }
-
-    const {entry: page, editHref} = visible;
 
     return (
         <>
             <JsonLd data={personJsonLd()} />
-            <PageStatic source={page.content} locale={locale} editHref={editHref} />
+            <PageStatic source={page.content} locale={locale} entryId={page.id} />
         </>
     );
 }

@@ -1,4 +1,4 @@
-import {unstable_cache} from 'next/cache';
+import {cacheTag} from 'next/cache';
 
 import {EntryKind, EntryListItem, LocalizedEntry} from '@/types/entry';
 import {Locale} from '@/types/locale';
@@ -11,19 +11,24 @@ import {EntryListFilter, EntryRepository} from './repository-entry';
 // (a language switch included) queries the database again. Drafts are cached
 // too — who may see them is decided per request by `resolveEntryVisibility`.
 
-const getCachedLocalized = unstable_cache(
-    (kind: EntryKind, slug: string, locale: Locale) =>
-        new EntryRepository().getLocalized(kind, slug, locale),
-    ['entry-localized'],
-    {tags: [CONTENT_TAG]},
-);
+async function getCachedLocalized(
+    kind: EntryKind,
+    slug: string,
+    locale: Locale,
+): Promise<LocalizedEntry | null> {
+    'use cache';
+    cacheTag(CONTENT_TAG);
+    return new EntryRepository().getLocalized(kind, slug, locale);
+}
 
-const getCachedList = unstable_cache(
-    (locale: Locale, filter: EntryListFilter) =>
-        new EntryRepository().list(locale, filter),
-    ['entry-list'],
-    {tags: [CONTENT_TAG]},
-);
+async function getCachedList(
+    locale: Locale,
+    filter: EntryListFilter,
+): Promise<EntryListItem[]> {
+    'use cache';
+    cacheTag(CONTENT_TAG);
+    return new EntryRepository().list(locale, filter);
+}
 
 export function getLocalizedEntry(
     kind: EntryKind,

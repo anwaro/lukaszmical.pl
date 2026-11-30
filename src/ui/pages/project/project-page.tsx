@@ -1,9 +1,10 @@
-import React from 'react';
+import React, {Suspense} from 'react';
 
 import Image from 'next/image';
 import {getTranslations} from 'next-intl/server';
 
 import {EntryListItem, LocalizedEntry} from '@/types/entry';
+import {AdminEditLink} from '@/ui/site/admin-edit-link';
 import {ContentMdx} from '@/ui/site/content-mdx';
 import {buttonClass, ProjectRow, Prompt, stackLine} from '@/ui/site/site-parts';
 import {SiteShell} from '@/ui/site/site-shell';
@@ -15,15 +16,21 @@ import {Link} from '@/navigation';
 type Props = {
     project: LocalizedEntry;
     others: EntryListItem[];
-    editHref?: string;
 };
 
-export async function ProjectPage({project, others, editHref}: Props) {
+export async function ProjectPage({project, others}: Props) {
     const t = await getTranslations('projects');
     const facts = [...project.stack, project.period].filter(Boolean) as string[];
 
     return (
-        <SiteShell active="projects" editHref={editHref}>
+        <SiteShell
+            active="projects"
+            editSlot={
+                <Suspense fallback={null}>
+                    <AdminEditLink entryId={project.id} />
+                </Suspense>
+            }
+        >
             <section className="flex flex-wrap items-center gap-x-16 gap-y-12 pt-[clamp(32px,5vw,64px)]">
                 <div className="flex min-w-0 flex-[3_1_440px] flex-col gap-6">
                     <Link href="/projects" className="self-start py-3">

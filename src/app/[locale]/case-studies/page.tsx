@@ -2,6 +2,8 @@ import type {Metadata} from 'next';
 
 import React from 'react';
 
+import {setRequestLocale} from 'next-intl/server';
+
 import {Locale} from '@/types/locale';
 import {PageCaseStudies} from '@/ui/pages/case-study/case-studies';
 
@@ -22,6 +24,8 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function Page({params}: Props) {
     const {locale} = await params;
+    setRequestLocale(locale);
+
     const caseStudies = await service.getCaseStudies(locale);
 
     return <PageCaseStudies caseStudies={caseStudies} />;

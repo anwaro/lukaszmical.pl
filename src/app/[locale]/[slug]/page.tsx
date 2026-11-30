@@ -3,6 +3,7 @@ import type {Metadata} from 'next';
 import React from 'react';
 
 import {notFound} from 'next/navigation';
+import {setRequestLocale} from 'next-intl/server';
 
 import {Locale} from '@/types/locale';
 import {PageStatic} from '@/ui/pages/static/static-page';
@@ -16,6 +17,15 @@ type Props = {
     }>;
 };
 
+// There's no `generateStaticParams` for `slug`, so this is a dynamic segment
+// without enumerated params: Next always renders it as a prerendered shell
+// around a per-request content hole (same as `/admin/entries/[id]`, the
+// existing dynamic-id route). `instant = false` lets that content hole do a
+// request-time DB read instead of erroring the build. The read itself still
+// goes through `EntryStore`'s cache, so repeat views of the same slug are
+// cheap even though the route can't be a plain static page.
+export const instant = false;
+
 const service = new StaticPageService();
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
@@ -25,15 +35,13 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function Page({params}: Props) {
     const {slug, locale} = await params;
-    const visible = await service.getVisibleEntry(slug, locale);
+    setRequestLocale(locale);
 
-    if (!visible) {
+    const page = await service.getVisibleEntry(slug, locale);
+
+    if (!page) {
         notFound();
     }
 
-    const {entry: page, editHref} = visible;
-
-    return (
-        <PageStatic source={page.content} locale={locale} editHref={editHref} />
-    );
+    return <PageStatic source={page.content} locale={locale} entryId={page.id} />;
 }

@@ -21,7 +21,6 @@ const getProject = cache((slug: string, locale: Locale) =>
 const OTHERS_LIMIT = 3;
 
 export type ProjectPageResolution = {
-    editHref?: string;
     jsonLd: ReturnType<typeof entryJsonLd>;
 } & (
     | {presentation: 'article'; project: LocalizedEntry; others: EntryListItem[]}
@@ -43,13 +42,11 @@ export class ProjectPageService {
     // or `redirect()` itself (never returning) for the cases that aren't a
     // page to render.
     async resolve(slug: string, locale: Locale): Promise<ProjectPageResolution> {
-        const visible = await resolveEntryVisibility(await getProject(slug, locale));
+        const project = await resolveEntryVisibility(await getProject(slug, locale));
 
-        if (!visible) {
+        if (!project) {
             notFound();
         }
-
-        const {entry: project, editHref} = visible;
 
         if (project.presentation === 'link') {
             if (!project.linkUrl) {
@@ -65,7 +62,7 @@ export class ProjectPageService {
                 .filter((other) => other.id !== project.id)
                 .slice(0, OTHERS_LIMIT);
 
-            return {presentation: 'article', project, others, editHref, jsonLd};
+            return {presentation: 'article', project, others, jsonLd};
         }
 
         const localProject = await new LocalProjectService().toLocalProject(
@@ -80,6 +77,6 @@ export class ProjectPageService {
 
         const html = await new ProjectRenderer().render(localProject, true);
 
-        return {presentation: 'iframe', html, editHref, jsonLd};
+        return {presentation: 'iframe', html, jsonLd};
     }
 }

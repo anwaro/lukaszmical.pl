@@ -1,13 +1,19 @@
 import {Inter, JetBrains_Mono} from 'next/font/google';
-import {getMessages} from 'next-intl/server';
-import {NextIntlClientProvider} from 'next-intl';
+import {getMessages, setRequestLocale} from 'next-intl/server';
+import {hasLocale, NextIntlClientProvider} from 'next-intl';
 import {clsx} from 'clsx';
+
+import {routing} from '@/i18n/routing';
 
 type Props = {
     params: Promise<{
         locale: string;
     }>;
 };
+
+export function generateStaticParams() {
+    return routing.locales.map((locale) => ({locale}));
+}
 
 const inter = Inter({
     weight: ['400', '500', '600'],
@@ -22,7 +28,13 @@ const jetbrains = JetBrains_Mono({
 });
 
 export default async function RootLayout({children, params}: PWC<Props>) {
-    const {locale} = await params;
+    const {locale: requested} = await params;
+    const locale = hasLocale(routing.locales, requested)
+        ? requested
+        : routing.defaultLocale;
+
+    setRequestLocale(locale);
+
     const messages = await getMessages();
 
     return (
