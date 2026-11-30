@@ -14,6 +14,14 @@ const getCaseStudy = cache((slug: string, locale: Locale) =>
 );
 
 export class CaseStudyPageService {
+    // Slugs to prerender at build time — every published case study.
+    // `listEntries` already filters to published, so there's no risk of
+    // baking a draft into the static output.
+    async getStaticSlugs(locale: Locale): Promise<string[]> {
+        const list = await listEntries(locale, {kind: 'case_study'});
+        return list.map((item) => item.slug);
+    }
+
     async getMetadata(slug: string, locale: Locale): Promise<Metadata> {
         const caseStudy = await getCaseStudy(slug, locale);
         if (!caseStudy) {

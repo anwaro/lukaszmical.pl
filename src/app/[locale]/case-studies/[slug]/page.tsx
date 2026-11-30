@@ -18,16 +18,24 @@ type Props = {
     }>;
 };
 
-// There's no `generateStaticParams` for `slug`, so this is a dynamic segment
-// without enumerated params: Next always renders it as a prerendered shell
-// around a per-request content hole (same as `/admin/entries/[id]`, the
-// existing dynamic-id route). `instant = false` lets that content hole do a
-// request-time DB read instead of erroring the build. The read itself still
-// goes through `EntryStore`'s cache, so repeat views of the same slug are
-// cheap even though the route can't be a plain static page.
+const service = new CaseStudyPageService();
+
+// A slug outside the list below (a new case study since the last build, a
+// draft, a typo) still renders on demand — `dynamicParams` defaults to
+// `true`. That fallback render can reach the cookie read in
+// `resolveEntryVisibility`'s draft branch, which Next otherwise refuses to
+// serve from an unenumerated dynamic segment; `instant = false` allows it.
 export const instant = false;
 
-const service = new CaseStudyPageService();
+// Prerenders every published case study for both locales.
+export async function generateStaticParams({
+    params,
+}: {
+    params: {locale: string};
+}) {
+    const slugs = await service.getStaticSlugs(params.locale as Locale);
+    return slugs.map((slug) => ({slug}));
+}
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
     const {slug, locale} = await params;

@@ -28,6 +28,14 @@ export type ProjectPageResolution = {
 );
 
 export class ProjectPageService {
+    // Slugs to prerender at build time — every published project, whatever
+    // its presentation. `listEntries` already filters to published, so
+    // there's no risk of baking a draft into the static output.
+    async getStaticSlugs(locale: Locale): Promise<string[]> {
+        const list = await listEntries(locale, {kind: 'project'});
+        return list.map((item) => item.slug);
+    }
+
     async getMetadata(slug: string, locale: Locale): Promise<Metadata> {
         const project = await getProject(slug, locale);
         if (!project) {
