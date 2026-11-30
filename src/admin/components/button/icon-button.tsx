@@ -12,6 +12,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
     label: string;
     // danger: the hover turns rose — for removing actions.
     tone?: IconButtonTone;
+    // Shows a spinner in place of the icon and blocks the button.
     loading?: boolean;
     href?: string;
     target?: string;
@@ -27,6 +28,7 @@ export function IconButton({
     target,
     className,
     type = 'button',
+    disabled,
     ...props
 }: Props) {
     const Icon = loading ? LoaderCircle : icon;
@@ -59,6 +61,8 @@ export function IconButton({
             className={classes}
             aria-label={label}
             title={label}
+            disabled={disabled || loading}
+            aria-busy={loading || undefined}
             {...props}
         >
             {content}

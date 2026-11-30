@@ -1,6 +1,11 @@
 'use client';
 
-import React, {startTransition, useActionState, useEffect, useEffectEvent} from 'react';
+import React, {
+    startTransition,
+    useActionState,
+    useEffect,
+    useEffectEvent,
+} from 'react';
 
 import {Upload} from 'lucide-react';
 
@@ -37,14 +42,20 @@ export function MediaUploadButton({onUploaded, className}: Props) {
     return (
         <div>
             <div className={`relative ${className ?? ''}`}>
-                <Button variant="secondary" size="sm" icon={Upload} loading={isPending}>
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={Upload}
+                    loading={isPending}
+                >
                     Dodaj nowy
                 </Button>
                 <input
                     type="file"
                     aria-label="Dodaj nowy plik"
+                    disabled={isPending}
                     accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
-                    className="absolute top-0 left-0 size-full cursor-pointer opacity-0 outline-none"
+                    className="absolute top-0 left-0 size-full cursor-pointer opacity-0 outline-none disabled:cursor-default"
                     onChange={(event) => {
                         const file = event.currentTarget.files?.[0];
                         event.currentTarget.value = '';

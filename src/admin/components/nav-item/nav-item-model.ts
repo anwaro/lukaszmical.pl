@@ -26,3 +26,7 @@ export function navItemClassName(active: boolean, className?: string) {
         className,
     );
 }
+
+export function navItemIconClassName(loading = false) {
+    return clsx('size-5 shrink-0', loading && 'animate-spin');
+}

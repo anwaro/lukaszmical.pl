@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {Card} from '@/admin/components/card/card';
-import {Button} from '@/admin/components/button/button';
+import {SubmitButton} from '@/admin/components/button/submit-button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
 import {noticeDangerClassName} from '@/admin/components/notice-class-name';
 
@@ -47,12 +47,18 @@ export default async function LoginPage({searchParams}: Props) {
                     </label>
 
                     {error && (
-                        <p className={noticeDangerClassName()}>Nieprawidłowe hasło.</p>
+                        <p className={noticeDangerClassName()}>
+                            Nieprawidłowe hasło.
+                        </p>
                     )}
 
-                    <Button formAction={login} type="submit" className="w-full">
+                    <SubmitButton
+                        formAction={login}
+                        className="w-full"
+                        pendingChildren="Logowanie…"
+                    >
                         Zaloguj się
-                    </Button>
+                    </SubmitButton>
                 </form>
             </Card>
         </>
