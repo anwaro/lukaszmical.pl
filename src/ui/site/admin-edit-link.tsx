@@ -17,7 +17,10 @@ export async function AdminEditLink({entryId}: Props) {
     const t = await getTranslations('common');
 
     return (
-        <NextLink href={`/admin/entries/${entryId}`} className="py-3 text-accent hover:text-fg">
+        <NextLink
+            href={`/admin/entries/${entryId}`}
+            className="py-3 text-accent hover:text-fg"
+        >
             {t('editPage')}
         </NextLink>
     );

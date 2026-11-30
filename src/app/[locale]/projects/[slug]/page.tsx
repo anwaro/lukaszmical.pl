@@ -32,11 +32,7 @@ export const instant = false;
 // Prerenders every published project for both locales. `toSlugParams`
 // falls back to a placeholder when there are none yet — Cache Components
 // won't build a route whose generateStaticParams returns an empty array.
-export async function generateStaticParams({
-    params,
-}: {
-    params: {locale: string};
-}) {
+export async function generateStaticParams({params}: {params: {locale: string}}) {
     const slugs = await service.getStaticSlugs(params.locale as Locale);
     return toSlugParams(slugs);
 }
@@ -61,7 +57,10 @@ export default async function Page({params}: Props) {
         return (
             <>
                 <JsonLd data={resolution.jsonLd} />
-                <ProjectPage project={resolution.project} others={resolution.others} />
+                <ProjectPage
+                    project={resolution.project}
+                    others={resolution.others}
+                />
             </>
         );
     }

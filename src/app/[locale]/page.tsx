@@ -18,6 +18,14 @@ type Props = {
 
 const service = new HomepagePageService();
 
+// If the homepage entry is ever a draft (mid-edit, or unpublished by
+// mistake), `resolveEntryVisibility` reaches the cookie read in its draft
+// branch. Unlike the other entry routes this one has no slug to fall back
+// on as "unenumerated" — both locales are always statically listed — so
+// without this, that cookie read breaks the build outright instead of just
+// falling back to a per-request render.
+export const instant = false;
+
 export async function generateMetadata({params}: Props): Promise<Metadata> {
     const {locale} = await params;
     return service.getMetadata(locale);
