@@ -1,0 +1,45 @@
+import {describe, expect, it} from 'vitest';
+
+import {fileExtension, isImageAsset, mediaFileKind} from './media-file-kind';
+
+const asset = (key: string, contentType?: string) => ({
+    key,
+    url: `https://img.example.com/${key}`,
+    size: 0,
+    lastModified: '2024-01-01T00:00:00.000Z',
+    contentType,
+});
+
+describe('isImageAsset', () => {
+    it('is true for an uploaded image', () => {
+        expect(isImageAsset(asset('photo.jpg', 'image/jpeg'))).toBe(true);
+    });
+
+    it('is false without an image content type, even with no type at all', () => {
+        expect(isImageAsset(asset('gtr_1.obj', 'text/plain'))).toBe(false);
+        expect(isImageAsset(asset('gtr_1.obj'))).toBe(false);
+    });
+});
+
+describe('fileExtension', () => {
+    it('reads the lowercase extension from the file name, not the folder', () => {
+        expect(fileExtension('projects/car3d/image/gtr_1.OBJ')).toBe('obj');
+    });
+
+    it('is empty without a dot', () => {
+        expect(fileExtension('projects/car3d/README')).toBe('');
+    });
+});
+
+describe('mediaFileKind', () => {
+    it('matches a legacy 3D model uploaded as text/plain by its extension', () => {
+        expect(mediaFileKind(asset('gtr_1.obj', 'text/plain')).label).toBe(
+            'Model 3D',
+        );
+    });
+
+    it('matches audio and falls back to a generic kind otherwise', () => {
+        expect(mediaFileKind(asset('song.mp3', 'audio/mpeg')).label).toBe('Audio');
+        expect(mediaFileKind(asset('data.bin')).label).toBe('Plik');
+    });
+});

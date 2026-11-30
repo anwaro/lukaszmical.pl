@@ -48,7 +48,7 @@ export function Modal({open, onClose, title, size = 'md', children}: Props) {
             >
                 <div
                     className={clsx(
-                        'flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden',
+                        'flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden',
                         'rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
                         size === 'lg' ? 'max-w-210' : 'max-w-130',
                     )}

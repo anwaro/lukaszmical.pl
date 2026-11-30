@@ -2,11 +2,12 @@
 
 import React from 'react';
 
-import {FolderInput, Trash2} from 'lucide-react';
+import {Download, FolderInput, Trash2} from 'lucide-react';
 
 import {Button} from '@/admin/components/button/button';
 import {MediaCopyUrlButton} from '@/admin/components/media/media-copy-url-button';
 import {MediaDeleteConfirm} from '@/admin/components/media/media-delete-confirm';
+import {isImageAsset} from '@/admin/components/media/media-file-kind';
 import {MediaMoveForm} from '@/admin/components/media/media-move-form';
 import {MediaPreviewPanel} from '@/admin/components/media/media-preview-model';
 import {MediaAsset} from '@/types/media';
@@ -32,6 +33,16 @@ export function MediaPreviewActions({
     return (
         <div className="mt-auto flex flex-col gap-2">
             <MediaCopyUrlButton url={asset.url} />
+            {!isImageAsset(asset) && (
+                <Button
+                    variant="secondary"
+                    icon={Download}
+                    href={asset.url}
+                    target="_blank"
+                >
+                    Pobierz plik
+                </Button>
+            )}
             {panel === 'details' && (
                 <div className="grid grid-cols-2 gap-2">
                     <Button
