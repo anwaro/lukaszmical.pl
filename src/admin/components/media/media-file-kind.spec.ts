@@ -11,11 +11,16 @@ const asset = (key: string, contentType?: string) => ({
 });
 
 describe('isImageAsset', () => {
-    it('is true for an uploaded image', () => {
+    it('is true right after an upload, from its content type', () => {
         expect(isImageAsset(asset('photo.jpg', 'image/jpeg'))).toBe(true);
     });
 
-    it('is false without an image content type, even with no type at all', () => {
+    it('falls back to the extension once listed, where R2 drops the content type', () => {
+        expect(isImageAsset(asset('photo.jpg'))).toBe(true);
+        expect(isImageAsset(asset('photo.PNG'))).toBe(true);
+    });
+
+    it('is false for a non-image, content type or not', () => {
         expect(isImageAsset(asset('gtr_1.obj', 'text/plain'))).toBe(false);
         expect(isImageAsset(asset('gtr_1.obj'))).toBe(false);
     });

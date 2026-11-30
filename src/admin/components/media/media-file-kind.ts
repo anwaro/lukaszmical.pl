@@ -67,9 +67,11 @@ const OTHER_KIND: MediaFileKind = {
         'border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400',
 };
 
-// Content types only cover what the uploader accepts (images); everything
-// else — including legacy assets uploaded straight to R2 — is told apart by
-// extension instead.
+// What the uploader accepts — R2's object listing doesn't return a content
+// type, so once an asset is listed instead of just uploaded, this is the
+// only way left to tell an image apart from everything else.
+const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg']);
+
 const KIND_BY_EXTENSION: Record<string, MediaFileKind> = {
     obj: MODEL_KIND,
     fbx: MODEL_KIND,
@@ -90,14 +92,17 @@ const KIND_BY_EXTENSION: Record<string, MediaFileKind> = {
     '7z': ARCHIVE_KIND,
 };
 
-export function isImageAsset(asset: MediaAsset): boolean {
-    return Boolean(asset.contentType?.startsWith('image/'));
-}
-
 export function fileExtension(key: string): string {
     const name = baseName(key);
     const index = name.lastIndexOf('.');
     return index === -1 ? '' : name.slice(index + 1).toLowerCase();
+}
+
+export function isImageAsset(asset: MediaAsset): boolean {
+    if (asset.contentType) {
+        return asset.contentType.startsWith('image/');
+    }
+    return IMAGE_EXTENSIONS.has(fileExtension(asset.key));
 }
 
 export function mediaFileKind(asset: MediaAsset): MediaFileKind {
