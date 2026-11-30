@@ -7,6 +7,7 @@ import {FolderPlus} from 'lucide-react';
 import {createMediaFolderAction} from '@/admin/actions/create-media-folder-action';
 import {Button} from '@/admin/components/button/button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
+import {mediaNewFolderClassName} from '@/admin/components/media/media-grid-model';
 import {useMediaLibrary} from '@/admin/media/media-library-provider';
 
 type Props = {
@@ -14,8 +15,8 @@ type Props = {
     parent: string | null;
 };
 
-// Above the search: click, type a name, Enter (Escape cancels). The folder
-// is kept by an empty marker object until it's deleted.
+// The last item of the breadcrumb: click, type a name, Enter (Escape
+// cancels). The folder is kept by an empty marker object until it's deleted.
 export function MediaNewFolderButton({parent}: Props) {
     const {addFolder} = useMediaLibrary();
     const [editing, setEditing] = useState(false);
@@ -36,14 +37,18 @@ export function MediaNewFolderButton({parent}: Props) {
 
     if (!editing) {
         return (
-            <Button
-                variant="secondary"
-                size="sm"
-                icon={FolderPlus}
+            <button
+                type="button"
+                className={mediaNewFolderClassName()}
                 onClick={() => setEditing(true)}
             >
+                <FolderPlus
+                    className="size-4 shrink-0"
+                    strokeWidth={1.8}
+                    aria-hidden
+                />
                 Nowy folder
-            </Button>
+            </button>
         );
     }
 
@@ -70,7 +75,7 @@ export function MediaNewFolderButton({parent}: Props) {
             <input type="hidden" name="parent" value={parent ?? ''} />
             <input
                 ref={inputRef}
-                className={fieldInputClassName('w-56')}
+                className={fieldInputClassName('w-48 py-1')}
                 name="name"
                 placeholder="Nazwa folderu"
                 aria-label="Nazwa nowego folderu"

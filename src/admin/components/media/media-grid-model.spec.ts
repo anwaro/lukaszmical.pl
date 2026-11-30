@@ -10,6 +10,7 @@ import {
     gridAssets,
     isEmptyFolder,
     ROOT_DROP_TARGET,
+    showBreadcrumb,
     showUploadTile,
 } from './media-grid-model';
 
@@ -83,5 +84,21 @@ describe('messages and labels', () => {
     it('shows where a search result lives', () => {
         expect(fileFolderLabel('brand/logos/a.png')).toBe('brand / logos');
         expect(fileFolderLabel('a.png')).toBe('Katalog główny');
+    });
+});
+
+describe('showBreadcrumb', () => {
+    it('is always shown in manage mode, where it holds "Nowy folder"', () => {
+        expect(showBreadcrumb('', null, 0, true)).toBe(true);
+    });
+
+    it('in pick mode needs a folder to go to or come back from', () => {
+        expect(showBreadcrumb('', null, 0, false)).toBe(false);
+        expect(showBreadcrumb('', null, 2, false)).toBe(true);
+        expect(showBreadcrumb('', 'a', 0, false)).toBe(true);
+    });
+
+    it('is hidden while searching', () => {
+        expect(showBreadcrumb('logo', 'a', 2, true)).toBe(false);
     });
 });

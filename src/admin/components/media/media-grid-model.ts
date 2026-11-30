@@ -72,6 +72,26 @@ export function mediaBreadcrumbItemClassName(
     );
 }
 
+// "Nowy folder" at the end of the breadcrumb: a crumb in the accent colour.
+export function mediaNewFolderClassName(): string {
+    return clsx(
+        'flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium',
+        'text-blue-600 hover:bg-blue-50 hover:text-blue-700',
+        'dark:text-blue-400 dark:hover:bg-blue-500/10 dark:hover:text-blue-300',
+    );
+}
+
+// The breadcrumb row: always in manage mode (it holds "Nowy folder"),
+// otherwise only once there's somewhere to go; hidden while searching.
+export function showBreadcrumb(
+    query: string,
+    folder: string | null,
+    folderCount: number,
+    canManage: boolean,
+): boolean {
+    return !query && (canManage || folder !== null || folderCount > 0);
+}
+
 export function mediaUploadTileClassName(): string {
     return clsx(
         'relative flex min-h-29 flex-col items-center justify-center gap-1 rounded-lg',
