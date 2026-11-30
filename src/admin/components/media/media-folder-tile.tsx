@@ -69,8 +69,13 @@ export function MediaFolderTile({
                     aria-hidden
                 />
             )}
-            <span className="mt-1 w-full truncate text-xs font-medium text-slate-600 dark:text-slate-300">
-                {name}
+            <span className="mt-1 flex w-full min-w-0 items-center justify-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                <Folder
+                    className="size-3.5 shrink-0 text-slate-400 dark:text-slate-500"
+                    strokeWidth={1.8}
+                    aria-hidden
+                />
+                <span className="truncate">{name}</span>
             </span>
         </button>
     );
