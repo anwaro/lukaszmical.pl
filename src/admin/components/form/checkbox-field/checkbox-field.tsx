@@ -20,10 +20,7 @@ export const CheckboxField = ({children, label, className}: Props) => {
             )}
         >
             {cloneElement(children, {
-                className: clsx(
-                    'peer pointer-events-none absolute opacity-0',
-                    children.props.className,
-                ),
+                className: clsx('peer sr-only', children.props.className),
             })}
             <span
                 className={clsx(
