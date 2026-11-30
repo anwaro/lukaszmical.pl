@@ -54,10 +54,15 @@ export function Modal({open, onClose, title, size = 'md', children}: Props) {
                     )}
                 >
                     <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-                        <h2 className="text-base/6 font-semibold text-slate-900 dark:text-white">
+                        <h2 className="min-w-0 truncate text-base/6 font-semibold text-slate-900 dark:text-white">
                             {title}
                         </h2>
-                        <IconButton icon={X} label="Zamknij" onClick={onClose} />
+                        <IconButton
+                            className="shrink-0"
+                            icon={X}
+                            label="Zamknij"
+                            onClick={onClose}
+                        />
                     </div>
                     <div className="overflow-y-auto p-5">{children}</div>
                 </div>
