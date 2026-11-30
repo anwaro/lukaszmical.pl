@@ -1,4 +1,4 @@
-import {unstable_cache} from 'next/cache';
+import {cacheTag} from 'next/cache';
 
 import {Locale} from '@/types/locale';
 
@@ -8,11 +8,11 @@ import {MessageRepository} from './repository-message';
 // Cache tag shared by everything the CMS edits; the save action expires it.
 export const CONTENT_TAG = 'cms-content';
 
-const getCmsMessages = unstable_cache(
-    () => new MessageRepository().getAll(),
-    ['cms-messages'],
-    {tags: [CONTENT_TAG]},
-);
+async function getCmsMessages() {
+    'use cache';
+    cacheTag(CONTENT_TAG);
+    return new MessageRepository().getAll();
+}
 
 // File defaults overridden by what is stored in the CMS.
 export async function getMessages(locale: Locale): Promise<MessageTree> {

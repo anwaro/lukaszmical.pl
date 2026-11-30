@@ -4,6 +4,17 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Lets the CMS pages (homepage, case studies, projects) be cached/ISR'd
+    // via `use cache` instead of rendering on every request. Pairs with the
+    // Suspense-isolated admin chrome in `AdminEditLink` and the draft-only
+    // cookie read in `resolveEntryVisibility`.
+    cacheComponents: true,
+    // `true` is the recommended default, but it makes `next-mdx-remote`'s
+    // runtime-evaluated MDX components crash on real requests (the compiled
+    // component ends up a mix of dev/prod React elements across the
+    // static-shell and streamed-dynamic render passes). Content pages here
+    // are all MDX, so this stays `false` until that's fixed upstream.
+    partialPrefetching: false,
     // Heavy media of the legacy projects lives in R2 (img.lukaszmical.pl),
     // uploaded with scripts/upload-legacy-assets.ts. Proxying keeps them on
     // this origin, so the old scripts need no CORS (Web Audio in mp3player,
@@ -60,8 +71,8 @@ const nextConfig = {
     experimental: {
         // Keep visited pages in the client router cache, so going back to a
         // page (e.g. switching the language back) does not hit the server
-        // again. Pages here are dynamic (the session cookie), whose default
-        // stale time is 0.
+        // again. The admin is fully dynamic (the session cookie), whose
+        // default stale time is 0.
         staleTimes: {
             dynamic: 300,
         },
