@@ -4,6 +4,8 @@ import Image from 'next/image';
 import {LoaderCircle} from 'lucide-react';
 
 import {mediaFileTileClassName} from '@/admin/components/media/media-file-tile-model';
+import {fileFolderLabel} from '@/admin/components/media/media-grid-model';
+import {baseName} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
 
 type Props = {
@@ -12,12 +14,20 @@ type Props = {
     canDrag: boolean;
     // Being moved by drag and drop: a spinner, and no second drag.
     isMoving: boolean;
+    // Search results come from every folder — say which one under the name.
+    showFolder: boolean;
     onOpen: (asset: MediaAsset) => void;
 };
 
 // One file in the grid — clicking it opens the preview (manage) or picks
 // the file (pick); the actions live in the preview, not on the tile.
-export function MediaFileTile({asset, canDrag, isMoving, onOpen}: Props) {
+export function MediaFileTile({
+    asset,
+    canDrag,
+    isMoving,
+    showFolder,
+    onOpen,
+}: Props) {
     return (
         <button
             type="button"
@@ -53,8 +63,13 @@ export function MediaFileTile({asset, canDrag, isMoving, onOpen}: Props) {
                 className="mt-1 truncate text-xs font-medium text-slate-500 dark:text-slate-400"
                 title={asset.key}
             >
-                {asset.key}
+                {baseName(asset.key)}
             </span>
+            {showFolder && (
+                <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    {fileFolderLabel(asset.key)}
+                </span>
+            )}
         </button>
     );
 }

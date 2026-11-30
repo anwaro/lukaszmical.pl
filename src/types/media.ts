@@ -6,3 +6,10 @@ export type MediaAsset = {
     lastModified: string;
     contentType?: string;
 };
+
+// The whole library as listed from the bucket: the assets, plus the folders
+// kept alive by a marker object (which is not an asset itself).
+export type MediaLibrary = {
+    assets: MediaAsset[];
+    folders: string[];
+};

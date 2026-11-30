@@ -75,17 +75,18 @@ export class R2Client {
         return this.client.send(command);
     }
 
-    // Every object at the bucket root. Fine for a personal site's bucket
-    // (hundreds to low thousands of objects) since the whole result is held
-    // in memory and cached — a large bucket would need a server-side cursor
-    // instead of listing everything up front.
-    public async list(): Promise<R2Object[]> {
+    // Every object in the bucket (or under `prefix`). Fine for a personal
+    // site's bucket (hundreds to low thousands of objects) since the whole
+    // result is held in memory and cached — a large bucket would need a
+    // server-side cursor instead of listing everything up front.
+    public async list(prefix?: string): Promise<R2Object[]> {
         const objects: R2Object[] = [];
         let continuationToken: string | undefined;
 
         do {
             const command = new ListObjectsV2Command({
                 Bucket: this.bucket,
+                Prefix: prefix,
                 ContinuationToken: continuationToken,
             });
             const response = await this.client.send(command);
