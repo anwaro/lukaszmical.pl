@@ -2,6 +2,8 @@
 
 import React, {useMemo, useState} from 'react';
 
+import {usePathname, useSearchParams} from 'next/navigation';
+
 import {moveMediaAction} from '@/admin/actions/move-media-action';
 import {MediaGrid} from '@/admin/components/media/media-grid';
 import {MediaPreviewModal} from '@/admin/components/media/media-preview-modal';
@@ -10,7 +12,14 @@ import {useMediaLibrary} from '@/admin/media/media-library-provider';
 import {allFolders} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
 
-import {withMovingKey, withoutMovingKey} from './media-library-view-model';
+import {
+    findAsset,
+    MediaLibraryLocation,
+    mediaLocationHref,
+    readMediaLocation,
+    withMovingKey,
+    withoutMovingKey,
+} from './media-library-view-model';
 
 export function MediaLibraryView() {
     const {assets, folders: keptFolders, replaceAsset} = useMediaLibrary();
@@ -18,8 +27,19 @@ export function MediaLibraryView() {
         () => allFolders(assets, keptFolders),
         [assets, keptFolders],
     );
-    const [folder, setFolder] = useState<string | null>(null);
-    const [selected, setSelected] = useState<MediaAsset | null>(null);
+    // The browsed folder and the previewed file live in the URL, so a refresh
+    // keeps them; Next syncs `useSearchParams` with the native history API.
+    const pathname = usePathname();
+    const {folder, file} = readMediaLocation(useSearchParams());
+    const selected = useMemo(() => findAsset(assets, file), [assets, file]);
+    const go = (location: MediaLibraryLocation, replace = false) => {
+        const href = mediaLocationHref(pathname, location);
+        if (replace) {
+            window.history.replaceState(null, '', href);
+        } else {
+            window.history.pushState(null, '', href);
+        }
+    };
     // A failed drag-and-drop move; the preview reports its own errors.
     const [notice, setNotice] = useState<string | null>(null);
     const [movingKeys, setMovingKeys] = useState<ReadonlySet<string>>(new Set());
@@ -53,18 +73,18 @@ export function MediaLibraryView() {
                 folders={folders}
                 mode="manage"
                 folder={folder}
-                onFolderChange={setFolder}
+                onFolderChange={(target) => go({folder: target, file: null})}
                 onMoveAsset={onMoveAsset}
                 movingKeys={movingKeys}
-                onSelect={setSelected}
+                onSelect={(asset) => go({folder, file: asset.key})}
             />
             {selected && (
                 <MediaPreviewModal
                     key={selected.key}
                     asset={selected}
                     folders={folders}
-                    onClose={() => setSelected(null)}
-                    onMoved={setSelected}
+                    onClose={() => go({folder, file: null})}
+                    onMoved={(asset) => go({folder, file: asset.key}, true)}
                 />
             )}
         </div>

@@ -1,4 +1,4 @@
-import React, {DOMAttributes} from 'react';
+import React, {DOMAttributes, ReactNode} from 'react';
 
 import {ChevronRight, House} from 'lucide-react';
 
@@ -15,6 +15,8 @@ type Props = {
     onNavigate: (folder: string | null) => void;
     // Every crumb but the current one takes a dragged file.
     dropTargetProps: (folder: string | null) => DOMAttributes<HTMLButtonElement>;
+    // After the last crumb — the library's "new folder" (created right here).
+    action?: ReactNode;
 };
 
 // "Wszystkie pliki / brand / logos" — each level a link back up.
@@ -23,6 +25,7 @@ export function MediaBreadcrumb({
     dragOver,
     onNavigate,
     dropTargetProps,
+    action,
 }: Props) {
     const chain = folderChain(folder);
 
@@ -65,6 +68,16 @@ export function MediaBreadcrumb({
                     </button>
                 </React.Fragment>
             ))}
+            {action && (
+                <>
+                    <ChevronRight
+                        className="size-3.5 shrink-0 text-slate-300 dark:text-slate-600"
+                        strokeWidth={1.8}
+                        aria-hidden
+                    />
+                    {action}
+                </>
+            )}
         </nav>
     );
 }

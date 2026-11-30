@@ -13,6 +13,7 @@ import {
     emptyGridMessage,
     gridAssets,
     isEmptyFolder,
+    showBreadcrumb,
     showUploadTile,
 } from '@/admin/components/media/media-grid-model';
 import {MediaNewFolderButton} from '@/admin/components/media/media-new-folder-button';
@@ -60,8 +61,8 @@ type Props = {
 // `BaseTable` — the whole (cached) bucket listing is already in memory.
 // Folders are browsed like a file manager: subfolder tiles first, then the
 // sorted files, then an "add file" tile; files from the desktop can be
-// dropped anywhere on it. In manage mode folders are created above the
-// search, an empty one can be deleted, and a file tile dragged onto a
+// dropped anywhere on it. In manage mode folders are created from the end of
+// the breadcrumb, an empty one can be deleted, and a file tile dragged onto a
 // folder (or a breadcrumb) moves there.
 export function MediaGrid({
     assets,
@@ -119,11 +120,6 @@ export function MediaGrid({
     return (
         <div className="relative" {...dropProps}>
             {isOver && <MediaDropOverlay folder={folder} />}
-            {canManage && (
-                <div className="mb-4">
-                    <MediaNewFolderButton key={folder} parent={folder} />
-                </div>
-            )}
             <div className="mb-4 flex flex-col gap-2 sm:flex-row">
                 <input
                     type="search"
@@ -137,13 +133,18 @@ export function MediaGrid({
                 />
                 <MediaSortSelect value={sort} onChange={writeMediaSort} />
             </div>
-            {!query && (folder !== null || folders.length > 0) && (
+            {showBreadcrumb(query, folder, folders.length, canManage) && (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <MediaBreadcrumb
                         folder={folder}
                         dragOver={dragOver}
                         onNavigate={navigate}
                         dropTargetProps={dropTargetProps}
+                        action={
+                            canManage && (
+                                <MediaNewFolderButton key={folder} parent={folder} />
+                            )
+                        }
                     />
                     {canManage &&
                         folder !== null &&
