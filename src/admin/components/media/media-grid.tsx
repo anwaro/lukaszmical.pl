@@ -10,7 +10,7 @@ import {Button} from '@/admin/components/button/button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
 import {MediaFolderTile} from '@/admin/components/media/media-folder-tile';
 import {usePagination} from '@/admin/components/pagination/use-pagination';
-import {distinctFolders, folderOf, folderPreviews} from '@/services/media/media-path';
+import {distinctFolders, folderOf, folderPreview} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
 
 // The drop-target id for "back to the root" — distinct from every real
@@ -147,7 +147,7 @@ export function MediaGrid({
                             <MediaFolderTile
                                 key={name}
                                 name={name}
-                                previews={folderPreviews(assets, name)}
+                                {...folderPreview(assets, name)}
                                 isDragOver={dragOver === name}
                                 onOpen={() => {
                                     setFolder(name);

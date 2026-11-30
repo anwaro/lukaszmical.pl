@@ -3,14 +3,21 @@ import React, {DOMAttributes} from 'react';
 import Image from 'next/image';
 import {Folder} from 'lucide-react';
 
-import {mediaFolderTileClassName} from '@/admin/components/media/media-folder-tile-model';
+import {
+    folderHiddenCount,
+    folderMosaicClassName,
+    folderMosaicItemClassName,
+    mediaFolderTileClassName,
+} from '@/admin/components/media/media-folder-tile-model';
 import {MediaAsset} from '@/types/media';
 
 type Props = {
     name: string;
-    // Up to four of the folder's newest assets, shown as a 2×2 mosaic;
-    // with none, the tile falls back to a plain folder icon.
+    // The folder's newest assets, laid out to fill the thumbnail; with
+    // none, the tile falls back to a plain folder icon.
     previews: MediaAsset[];
+    // Every asset in the folder — the rest shows as a "+N" counter.
+    total: number;
     isDragOver: boolean;
     onOpen: () => void;
     dropTargetProps: DOMAttributes<HTMLButtonElement>;
@@ -19,10 +26,13 @@ type Props = {
 export function MediaFolderTile({
     name,
     previews,
+    total,
     isDragOver,
     onOpen,
     dropTargetProps,
 }: Props) {
+    const hidden = folderHiddenCount(total);
+
     return (
         <button
             type="button"
@@ -31,18 +41,26 @@ export function MediaFolderTile({
             {...dropTargetProps}
         >
             {previews.length > 0 ? (
-                <div className="grid h-20 w-full grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-lg">
-                    {previews.map((asset) => (
+                <div className={folderMosaicClassName(previews.length)}>
+                    {previews.map((asset, index) => (
                         <Image
                             key={asset.key}
                             src={asset.url}
                             alt=""
-                            width={60}
-                            height={45}
-                            className="pointer-events-none size-full object-cover"
+                            width={120}
+                            height={90}
+                            className={folderMosaicItemClassName(
+                                previews.length,
+                                index,
+                            )}
                             unoptimized={asset.key.endsWith('.svg')}
                         />
                     ))}
+                    {hidden > 0 && (
+                        <span className="pointer-events-none absolute right-0 bottom-0 grid size-[calc(50%-1px)] place-items-center bg-slate-950/60 text-sm font-semibold text-white tabular-nums">
+                            +{hidden}
+                        </span>
+                    )}
                 </div>
             ) : (
                 <Folder

@@ -6,7 +6,7 @@ import {
     baseName,
     distinctFolders,
     folderOf,
-    folderPreviews,
+    folderPreview,
     keyInFolder,
     sanitizeFolder,
 } from './media-path';
@@ -76,8 +76,8 @@ describe('distinctFolders', () => {
     });
 });
 
-describe('folderPreviews', () => {
-    it('returns the newest assets of the folder, up to the limit', () => {
+describe('folderPreview', () => {
+    it('returns the newest assets of the folder and its total', () => {
         const assets = [
             asset('logos/a.png', '2024-01-01T00:00:00.000Z'),
             asset('logos/b.png', '2024-03-01T00:00:00.000Z'),
@@ -85,13 +85,18 @@ describe('folderPreviews', () => {
             asset('photos/c.png', '2024-04-01T00:00:00.000Z'),
             asset('logos/d.png', '2024-02-01T00:00:00.000Z'),
         ];
-        expect(folderPreviews(assets, 'logos', 2).map((item) => item.key)).toEqual([
+        const {previews, total} = folderPreview(assets, 'logos', 2);
+        expect(previews.map((item) => item.key)).toEqual([
             'logos/b.png',
             'logos/d.png',
         ]);
+        expect(total).toBe(3);
     });
 
-    it('returns an empty list for a folder without assets', () => {
-        expect(folderPreviews([asset('root.png')], 'logos')).toEqual([]);
+    it('returns nothing for a folder without assets', () => {
+        expect(folderPreview([asset('root.png')], 'logos')).toEqual({
+            previews: [],
+            total: 0,
+        });
     });
 });
