@@ -14,6 +14,8 @@ import {useMediaLibrary} from '@/admin/media/media-library-provider';
 import {distinctFolders} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
 
+import {withMovingKey, withoutMovingKey} from './media-library-view-model';
+
 export function MediaLibraryView() {
     const {assets, replaceAsset} = useMediaLibrary();
     const folders = useMemo(() => distinctFolders(assets), [assets]);
@@ -21,6 +23,7 @@ export function MediaLibraryView() {
         key: string;
         message: React.ReactNode;
     } | null>(null);
+    const [movingKeys, setMovingKeys] = useState<ReadonlySet<string>>(new Set());
 
     const onActionResult = (
         key: string,
@@ -50,7 +53,10 @@ export function MediaLibraryView() {
         form.append('size', String(asset.size));
         form.append('contentType', asset.contentType ?? '');
         form.append('folder', folder ?? '');
-        const result = await moveMediaAction({status: undefined}, form);
+        setMovingKeys((keys) => withMovingKey(keys, asset.key));
+        const result = await moveMediaAction({status: undefined}, form).finally(() =>
+            setMovingKeys((keys) => withoutMovingKey(keys, asset.key)),
+        );
         if (result.status === 'success') {
             replaceAsset(result.previousKey, result.asset);
         } else {
@@ -68,6 +74,7 @@ export function MediaLibraryView() {
                 assets={assets}
                 mode="manage"
                 onMoveAsset={onMoveAsset}
+                movingKeys={movingKeys}
                 renderActions={(asset) => (
                     <div className="mt-2 flex flex-wrap justify-center gap-1">
                         <MediaMoveButton asset={asset} folders={folders} />
