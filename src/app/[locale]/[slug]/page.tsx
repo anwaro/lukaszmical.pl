@@ -5,6 +5,7 @@ import React from 'react';
 import {notFound} from 'next/navigation';
 import {setRequestLocale} from 'next-intl/server';
 
+import {PLACEHOLDER_SLUG, toSlugParams} from '@/services/content/static-params';
 import {Locale} from '@/types/locale';
 import {PageStatic} from '@/ui/pages/static/static-page';
 
@@ -17,16 +18,26 @@ type Props = {
     }>;
 };
 
-// There's no `generateStaticParams` for `slug`, so this is a dynamic segment
-// without enumerated params: Next always renders it as a prerendered shell
-// around a per-request content hole (same as `/admin/entries/[id]`, the
-// existing dynamic-id route). `instant = false` lets that content hole do a
-// request-time DB read instead of erroring the build. The read itself still
-// goes through `EntryStore`'s cache, so repeat views of the same slug are
-// cheap even though the route can't be a plain static page.
+const service = new StaticPageService();
+
+// A slug outside the list below (a new page since the last build, a draft,
+// a typo) still renders on demand — `dynamicParams` defaults to `true`.
+// That fallback render can reach the cookie read in `resolveEntryVisibility`'s
+// draft branch, which Next otherwise refuses to serve from an unenumerated
+// dynamic segment; `instant = false` allows it.
 export const instant = false;
 
-const service = new StaticPageService();
+// Prerenders every published static page for both locales. `toSlugParams`
+// falls back to a placeholder when there are none yet — Cache Components
+// won't build a route whose generateStaticParams returns an empty array.
+export async function generateStaticParams({
+    params,
+}: {
+    params: {locale: string};
+}) {
+    const slugs = await service.getStaticSlugs(params.locale as Locale);
+    return toSlugParams(slugs);
+}
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
     const {slug, locale} = await params;
@@ -35,6 +46,11 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function Page({params}: Props) {
     const {slug, locale} = await params;
+
+    if (slug === PLACEHOLDER_SLUG) {
+        notFound();
+    }
+
     setRequestLocale(locale);
 
     const page = await service.getVisibleEntry(slug, locale);
