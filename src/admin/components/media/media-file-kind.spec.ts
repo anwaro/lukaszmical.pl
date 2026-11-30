@@ -1,6 +1,13 @@
 import {describe, expect, it} from 'vitest';
 
-import {fileExtension, isImageAsset, mediaFileKind} from './media-file-kind';
+import {
+    fileExtension,
+    isAudioAsset,
+    isImageAsset,
+    isVideoAsset,
+    mediaFileKind,
+    mediaPreviewKind,
+} from './media-file-kind';
 
 const asset = (key: string, contentType?: string) => ({
     key,
@@ -26,6 +33,28 @@ describe('isImageAsset', () => {
     });
 });
 
+describe('isVideoAsset', () => {
+    it('is true right after an upload, from its content type', () => {
+        expect(isVideoAsset(asset('clip.mp4', 'video/mp4'))).toBe(true);
+    });
+
+    it('falls back to the extension once listed, where R2 drops the content type', () => {
+        expect(isVideoAsset(asset('clip.webm'))).toBe(true);
+        expect(isVideoAsset(asset('song.mp3'))).toBe(false);
+    });
+});
+
+describe('isAudioAsset', () => {
+    it('is true right after an upload, from its content type', () => {
+        expect(isAudioAsset(asset('song.mp3', 'audio/mpeg'))).toBe(true);
+    });
+
+    it('falls back to the extension once listed, where R2 drops the content type', () => {
+        expect(isAudioAsset(asset('song.wav'))).toBe(true);
+        expect(isAudioAsset(asset('clip.mp4'))).toBe(false);
+    });
+});
+
 describe('fileExtension', () => {
     it('reads the lowercase extension from the file name, not the folder', () => {
         expect(fileExtension('projects/car3d/image/gtr_1.OBJ')).toBe('obj');
@@ -33,6 +62,15 @@ describe('fileExtension', () => {
 
     it('is empty without a dot', () => {
         expect(fileExtension('projects/car3d/README')).toBe('');
+    });
+});
+
+describe('mediaPreviewKind', () => {
+    it('picks the one kind the preview panel can show inline', () => {
+        expect(mediaPreviewKind(asset('photo.jpg', 'image/jpeg'))).toBe('image');
+        expect(mediaPreviewKind(asset('clip.mp4', 'video/mp4'))).toBe('video');
+        expect(mediaPreviewKind(asset('song.mp3', 'audio/mpeg'))).toBe('audio');
+        expect(mediaPreviewKind(asset('gtr_1.obj'))).toBe('other');
     });
 });
 
