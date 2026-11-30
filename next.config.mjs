@@ -65,9 +65,17 @@ const nextConfig = {
     // `public/projects` with `fs` at runtime. Vercel serves `public/` as static
     // assets and does not include it in the serverless function bundle by
     // default, so force-trace it into those routes.
+    // Only the HTML templates are read at runtime; css/js are listed with
+    // readdir and served statically from /projects. Media (mp3, images, 3D
+    // models) never needs to be in the function bundle.
     outputFileTracingIncludes: {
-        '/*/projects/*': ['./public/projects/**/*'],
-        '/api/projects/*': ['./public/projects/**/*'],
+        '/*/projects/*': ['./public/projects/**/*.{html,css,js}'],
+        '/api/projects/*': ['./public/projects/**/*.{html,css,js}'],
+    },
+    // Vercel optimizes images itself, so sharp's native binaries are dead
+    // weight in every function.
+    outputFileTracingExcludes: {
+        '*': ['node_modules/sharp/**', 'node_modules/@img/**'],
     },
     images: {
         remotePatterns: [
