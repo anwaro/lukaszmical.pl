@@ -6,15 +6,19 @@ import {
     baseName,
     distinctFolders,
     folderOf,
+    folderPreviews,
     keyInFolder,
     sanitizeFolder,
 } from './media-path';
 
-const asset = (key: string): MediaAsset => ({
+const asset = (
+    key: string,
+    lastModified = '2024-01-01T00:00:00.000Z',
+): MediaAsset => ({
     key,
     url: `https://assets.example.com/${key}`,
     size: 0,
-    lastModified: '2024-01-01T00:00:00.000Z',
+    lastModified,
 });
 
 describe('folderOf', () => {
@@ -69,5 +73,25 @@ describe('distinctFolders', () => {
         ];
 
         expect(distinctFolders(assets)).toEqual(['brand', 'logos']);
+    });
+});
+
+describe('folderPreviews', () => {
+    it('returns the newest assets of the folder, up to the limit', () => {
+        const assets = [
+            asset('logos/a.png', '2024-01-01T00:00:00.000Z'),
+            asset('logos/b.png', '2024-03-01T00:00:00.000Z'),
+            asset('root.png', '2024-05-01T00:00:00.000Z'),
+            asset('photos/c.png', '2024-04-01T00:00:00.000Z'),
+            asset('logos/d.png', '2024-02-01T00:00:00.000Z'),
+        ];
+        expect(folderPreviews(assets, 'logos', 2).map((item) => item.key)).toEqual([
+            'logos/b.png',
+            'logos/d.png',
+        ]);
+    });
+
+    it('returns an empty list for a folder without assets', () => {
+        expect(folderPreviews([asset('root.png')], 'logos')).toEqual([]);
     });
 });

@@ -4,12 +4,13 @@ import React, {ReactNode, useMemo, useState} from 'react';
 
 import Image from 'next/image';
 import {clsx} from 'clsx';
-import {ArrowLeft, Folder, LoaderCircle} from 'lucide-react';
+import {ArrowLeft, LoaderCircle} from 'lucide-react';
 
 import {Button} from '@/admin/components/button/button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
+import {MediaFolderTile} from '@/admin/components/media/media-folder-tile';
 import {usePagination} from '@/admin/components/pagination/use-pagination';
-import {distinctFolders, folderOf} from '@/services/media/media-path';
+import {distinctFolders, folderOf, folderPreviews} from '@/services/media/media-path';
 import {MediaAsset} from '@/types/media';
 
 // The drop-target id for "back to the root" — distinct from every real
@@ -143,33 +144,17 @@ export function MediaGrid({
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
                     {showFolders &&
                         folders.map((name) => (
-                            <button
+                            <MediaFolderTile
                                 key={name}
-                                type="button"
-                                className={clsx(
-                                    'flex flex-col items-center rounded-lg',
-                                    'border border-slate-200 bg-white p-1.5 text-center',
-                                    'hover:border-slate-300 hover:bg-slate-50',
-                                    'dark:border-slate-800 dark:bg-slate-900',
-                                    'dark:hover:border-slate-600 dark:hover:bg-slate-800',
-                                    dragOver === name &&
-                                        'border-blue-500 bg-blue-50 dark:border-blue-500 dark:bg-blue-500/10',
-                                )}
-                                onClick={() => {
+                                name={name}
+                                previews={folderPreviews(assets, name)}
+                                isDragOver={dragOver === name}
+                                onOpen={() => {
                                     setFolder(name);
                                     setPage(0);
                                 }}
-                                {...dropTargetProps(name)}
-                            >
-                                <Folder
-                                    className="h-20 w-full shrink-0 text-slate-400 dark:text-slate-500"
-                                    strokeWidth={1}
-                                    aria-hidden
-                                />
-                                <span className="mt-1 w-full truncate text-xs font-medium text-slate-600 dark:text-slate-300">
-                                    {name}
-                                </span>
-                            </button>
+                                dropTargetProps={dropTargetProps(name)}
+                            />
                         ))}
                     {shown.map((asset) => (
                         <div

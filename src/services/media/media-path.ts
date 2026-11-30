@@ -35,3 +35,15 @@ export function distinctFolders(assets: MediaAsset[]): string[] {
         ),
     ).sort();
 }
+
+// The newest few assets of a folder — the thumbnails on its tile.
+export function folderPreviews(
+    assets: MediaAsset[],
+    folder: string,
+    limit = 4,
+): MediaAsset[] {
+    return assets
+        .filter((asset) => folderOf(asset.key) === folder)
+        .sort((a, b) => b.lastModified.localeCompare(a.lastModified))
+        .slice(0, limit);
+}
