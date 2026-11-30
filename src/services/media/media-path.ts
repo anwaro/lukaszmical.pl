@@ -35,3 +35,19 @@ export function distinctFolders(assets: MediaAsset[]): string[] {
         ),
     ).sort();
 }
+
+// The newest few assets of a folder (the thumbnails on its tile) and how
+// many it holds in total, for the "+N" counter.
+export function folderPreview(
+    assets: MediaAsset[],
+    folder: string,
+    limit = 4,
+): {previews: MediaAsset[]; total: number} {
+    const inFolder = assets.filter((asset) => folderOf(asset.key) === folder);
+    return {
+        previews: [...inFolder]
+            .sort((a, b) => b.lastModified.localeCompare(a.lastModified))
+            .slice(0, limit),
+        total: inFolder.length,
+    };
+}
