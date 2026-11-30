@@ -6,11 +6,13 @@ import Link from 'next/link';
 import {ExternalLink, LogOut, Menu, X} from 'lucide-react';
 
 import {IconButton} from '@/admin/components/button/icon-button';
+import {SubmitIconButton} from '@/admin/components/button/submit-icon-button';
 import {NavItem} from '@/admin/components/nav-item/nav-item';
-import {navItemClassName} from '@/admin/components/nav-item/nav-item-model';
 import {adminMenu} from '@/admin/menu';
 import {ThemeToggle} from '@/admin/theme/theme-toggle';
 import {logout} from '@/app/admin/auth/logout/actions';
+
+import {LogoutNavButton} from './logout-nav-button';
 
 type Props = {
     children: ReactNode;
@@ -58,13 +60,7 @@ export default function LayoutAuthenticated({children}: Props) {
                     action={logout}
                     className="border-t border-slate-200 p-3 dark:border-slate-800"
                 >
-                    <button
-                        type="submit"
-                        className={navItemClassName(false, 'w-full cursor-pointer')}
-                    >
-                        <LogOut className="size-5 shrink-0" strokeWidth={1.8} aria-hidden />
-                        Wyloguj
-                    </button>
+                    <LogoutNavButton />
                 </form>
             </aside>
             {isMenuOpen && (
@@ -93,7 +89,7 @@ export default function LayoutAuthenticated({children}: Props) {
                     />
                     <ThemeToggle />
                     <form action={logout}>
-                        <IconButton icon={LogOut} label="Wyloguj" type="submit" />
+                        <SubmitIconButton icon={LogOut} label="Wyloguj" />
                     </form>
                 </div>
             </header>

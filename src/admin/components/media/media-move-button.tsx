@@ -110,7 +110,9 @@ export function MediaMoveButton({asset, folders}: Props) {
                         </div>
                     )}
                     {state.status === 'error' && (
-                        <p className={noticeDangerClassName('mb-3')}>{state.error}</p>
+                        <p className={noticeDangerClassName('mb-3')}>
+                            {state.error}
+                        </p>
                     )}
                     <div className="flex justify-end gap-2">
                         <Button

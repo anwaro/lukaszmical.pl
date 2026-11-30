@@ -4,7 +4,7 @@ import React, {ReactNode, useMemo, useState} from 'react';
 
 import Image from 'next/image';
 import {clsx} from 'clsx';
-import {ArrowLeft, Folder} from 'lucide-react';
+import {ArrowLeft, Folder, LoaderCircle} from 'lucide-react';
 
 import {Button} from '@/admin/components/button/button';
 import {fieldInputClassName} from '@/admin/components/form/field-input-class-name';
@@ -26,6 +26,9 @@ type Props = {
     // Manage mode only: dragging a tile onto a folder (or back up to the
     // root breadcrumb) moves it there.
     onMoveAsset?: (asset: MediaAsset, folder: string | null) => void;
+    // Manage mode only: keys of the assets being moved right now — their
+    // tiles show a spinner and can't be dragged again.
+    movingKeys?: ReadonlySet<string>;
 };
 
 // A thumbnail grid over the media library, paginated client-side like
@@ -39,6 +42,7 @@ export function MediaGrid({
     onSelect,
     renderActions,
     onMoveAsset,
+    movingKeys,
 }: Props) {
     const [query, setQuery] = useState('');
     const [folder, setFolder] = useState<string | null>(null);
@@ -82,7 +86,11 @@ export function MediaGrid({
                 setDragOver(null);
                 const key = event.dataTransfer.getData('text/plain');
                 const asset = assets.find((item) => item.key === key);
-                if (asset && folderOf(asset.key) !== target) {
+                if (
+                    asset &&
+                    !movingKeys?.has(asset.key) &&
+                    folderOf(asset.key) !== target
+                ) {
                     onMoveAsset?.(asset, target);
                 }
             },
@@ -116,7 +124,11 @@ export function MediaGrid({
                     }}
                     {...dropTargetProps(null)}
                 >
-                    <ArrowLeft className="size-4 shrink-0" strokeWidth={1.8} aria-hidden />
+                    <ArrowLeft
+                        className="size-4 shrink-0"
+                        strokeWidth={1.8}
+                        aria-hidden
+                    />
                     Wszystkie pliki
                     <span className="font-normal text-slate-400 dark:text-slate-500">
                         / {folder}
@@ -162,7 +174,8 @@ export function MediaGrid({
                     {shown.map((asset) => (
                         <div
                             key={asset.key}
-                            draggable={canDrag}
+                            draggable={canDrag && !movingKeys?.has(asset.key)}
+                            aria-busy={movingKeys?.has(asset.key) || undefined}
                             onDragStart={(event) => {
                                 event.dataTransfer.setData('text/plain', asset.key);
                                 event.dataTransfer.effectAllowed = 'move';
@@ -173,6 +186,8 @@ export function MediaGrid({
                                 mode === 'pick' &&
                                     'cursor-pointer hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-800',
                                 canDrag && 'cursor-grab active:cursor-grabbing',
+                                movingKeys?.has(asset.key) &&
+                                    'cursor-default opacity-60',
                             )}
                             {...(mode === 'pick'
                                 ? {
@@ -191,14 +206,25 @@ export function MediaGrid({
                                   }
                                 : {})}
                         >
-                            <Image
-                                src={asset.url}
-                                alt=""
-                                width={120}
-                                height={90}
-                                className="h-20 w-full rounded-lg object-cover"
-                                unoptimized={asset.key.endsWith('.svg')}
-                            />
+                            <div className="relative">
+                                <Image
+                                    src={asset.url}
+                                    alt=""
+                                    width={120}
+                                    height={90}
+                                    className="h-20 w-full rounded-lg object-cover"
+                                    unoptimized={asset.key.endsWith('.svg')}
+                                />
+                                {movingKeys?.has(asset.key) && (
+                                    <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/60 dark:bg-slate-900/60">
+                                        <LoaderCircle
+                                            className="size-6 animate-spin text-slate-600 dark:text-slate-300"
+                                            strokeWidth={1.8}
+                                            aria-label="Przenoszenie…"
+                                        />
+                                    </span>
+                                )}
+                            </div>
                             <p
                                 className="mt-1 truncate text-xs font-medium text-slate-500 dark:text-slate-400"
                                 title={asset.key}

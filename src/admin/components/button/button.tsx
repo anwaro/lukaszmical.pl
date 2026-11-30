@@ -15,6 +15,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     // sm: in toolbars, modals and dense rows.
     size?: 'md' | 'sm';
     icon?: LucideIcon;
+    // Shows a spinner in place of the icon and blocks the button.
     loading?: boolean;
     // Renders a link styled as a button.
     href?: string;
@@ -31,6 +32,7 @@ export function Button({
     className,
     children,
     type = 'button',
+    disabled,
     ...props
 }: ButtonProps) {
     const classes = buttonClassName(variant, size, className);
@@ -62,7 +64,13 @@ export function Button({
     }
 
     return (
-        <button type={type} className={classes} {...props}>
+        <button
+            type={type}
+            className={classes}
+            disabled={disabled || loading}
+            aria-busy={loading || undefined}
+            {...props}
+        >
             {content}
         </button>
     );

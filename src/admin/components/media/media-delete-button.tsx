@@ -4,7 +4,10 @@ import React, {useActionState, useEffect, useEffectEvent, useState} from 'react'
 
 import {Trash2} from 'lucide-react';
 
-import {deleteMediaAction, DeleteMediaResult} from '@/admin/actions/delete-media-action';
+import {
+    deleteMediaAction,
+    DeleteMediaResult,
+} from '@/admin/actions/delete-media-action';
 import {Button} from '@/admin/components/button/button';
 import {IconButton} from '@/admin/components/button/icon-button';
 import {Modal} from '@/admin/components/modal/modal';
@@ -21,10 +24,10 @@ type Props = {
 export function MediaDeleteButton({asset, onResult}: Props) {
     const {removeAsset} = useMediaLibrary();
     const [open, setOpen] = useState(false);
-    const [state, formAction, isPending] = useActionState<DeleteMediaResult, FormData>(
-        deleteMediaAction,
-        {status: undefined},
-    );
+    const [state, formAction, isPending] = useActionState<
+        DeleteMediaResult,
+        FormData
+    >(deleteMediaAction, {status: undefined});
 
     // On success the tile is gone (removeAsset), so the modal unmounts with
     // it. On blocked/error the modal just stays up — the user can retry or
