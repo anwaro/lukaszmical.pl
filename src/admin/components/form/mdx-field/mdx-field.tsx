@@ -83,7 +83,7 @@ export const MdxField = ({name, locale, className}: Props) => {
                     onChange={(mode) => setShowPreview(mode === 'preview')}
                     options={[
                         {value: 'preview', label: 'Podgląd'},
-                        {value: 'edit', label: 'Edycja MDX'},
+                        {value: 'edit', label: 'MDX'},
                     ]}
                 />
                 {!showPreview && (
