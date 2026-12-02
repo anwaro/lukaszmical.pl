@@ -10,6 +10,7 @@ import {FormField} from '@/admin/components/form/form-field/form-field';
 import Divider from '@/admin/components/divider';
 import {MdxFieldLoader} from '@/admin/components/form/mdx-field/mdx-field-loader';
 import {ImageField} from '@/admin/components/form/image-field/image-field';
+import {CoverEditorButton} from '@/admin/components/media/cover-editor/cover-editor-button';
 import {CheckboxFieldGroup} from '@/admin/components/form/checkbox-field/checkbox-field-group';
 import {CheckboxField} from '@/admin/components/form/checkbox-field/checkbox-field';
 
@@ -34,7 +35,7 @@ type Props = {
 };
 
 export function EntryFields({locale, placeholder}: Props) {
-    const {values} = useFormikContext<EntryInput>();
+    const {values, setFieldValue} = useFormikContext<EntryInput>();
     const {isPage, isCaseStudy, isProject, isArticle} = entryKindFlags(values);
     const text = (field: string) => textFieldName(locale, field);
 
@@ -65,6 +66,13 @@ export function EntryFields({locale, placeholder}: Props) {
             >
                 <ImageField name="cover" placeholder={placeholder} />
             </FormField>
+            {isProject && (
+                <div className="-mt-3 mb-5">
+                    <CoverEditorButton
+                        onCreated={(url) => setFieldValue('cover', url)}
+                    />
+                </div>
+            )}
             <FormField label="Pozycja, data utworzenia">
                 <Field name="position" type="number" placeholder="Pozycja" />
                 <Field
