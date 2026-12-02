@@ -3,7 +3,6 @@ import {
     DeleteObjectsCommand,
     GetObjectCommand,
     ListObjectsV2Command,
-    PutBucketCorsCommand,
     PutObjectCommand,
     S3Client,
 } from '@aws-sdk/client-s3';
@@ -108,27 +107,6 @@ export class R2Client {
         } while (continuationToken);
 
         return objects;
-    }
-
-    // Lets the given origins read objects (GET/HEAD) cross-origin — needed
-    // for anything that draws a library image into a canvas (e.g. the cover
-    // editor's crop/overlay export), since the bucket's public domain sends
-    // no CORS headers by default.
-    public async putCors(allowedOrigins: string[]) {
-        const command = new PutBucketCorsCommand({
-            Bucket: this.bucket,
-            CORSConfiguration: {
-                CORSRules: [
-                    {
-                        AllowedOrigins: allowedOrigins,
-                        AllowedMethods: ['GET', 'HEAD'],
-                        AllowedHeaders: ['*'],
-                        MaxAgeSeconds: 86400,
-                    },
-                ],
-            },
-        });
-        return this.client.send(command);
     }
 
     public async get(key: string, contentType?: string) {
