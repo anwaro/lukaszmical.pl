@@ -28,15 +28,16 @@ const PREVIEW_HEIGHT = Math.round(COVER_HEIGHT * (PREVIEW_WIDTH / COVER_WIDTH));
 
 type Props = {
     open: boolean;
-    file: File | null;
+    sourceUrl: string | null;
     onClose: () => void;
     onCreated: (url: string) => void;
 };
 
-// Crops a locally picked photo to the project cover's share size and lets
-// the texture overlay (see cover-overlay-pattern.ts) be toggled on top of
-// it; "Zastosuj" exports the result and uploads it as a new media asset.
-export function CoverEditorModal({open, file, onClose, onCreated}: Props) {
+// Crops a photo picked from the media library to the project cover's share
+// size and lets the texture overlay (see cover-overlay-pattern.ts) be
+// toggled on top of it; "Zastosuj" exports the result and uploads it as a
+// new media asset.
+export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
     const {addAsset} = useMediaLibrary();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const dragRef = useRef<{x: number; y: number} | null>(null);
@@ -51,15 +52,17 @@ export function CoverEditorModal({open, file, onClose, onCreated}: Props) {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!file) {
+        if (!sourceUrl) {
             return;
         }
-        const url = URL.createObjectURL(file);
         const loaded = new Image();
+        // The library's R2 domain allows this origin via CORS (see
+        // scripts/r2-set-cors.ts) — without it, the canvas below would be
+        // tainted and toBlob() would fail on export.
+        loaded.crossOrigin = 'anonymous';
         loaded.onload = () => setImage(loaded);
-        loaded.src = url;
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
+        loaded.src = sourceUrl;
+    }, [sourceUrl]);
 
     useEffect(() => {
         let cancelled = false;

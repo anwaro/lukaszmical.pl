@@ -1,58 +1,53 @@
 'use client';
 
-import React, {useRef, useState} from 'react';
+import React, {useState} from 'react';
 
 import {Wand2} from 'lucide-react';
 
 import {Button} from '@/admin/components/button/button';
 import {CoverEditorModal} from '@/admin/components/media/cover-editor/cover-editor-modal';
-import {MEDIA_ACCEPT} from '@/admin/components/media/use-media-upload';
+import {MediaPickerModal} from '@/admin/components/media/media-picker-modal';
 
 type Props = {
     onCreated: (url: string) => void;
 };
 
-// Picks a local photo, then opens the cropper/overlay editor for it; the
-// result is uploaded as a new media asset and handed back by its url.
+// Picks a photo from the media library, then opens the cropper/overlay
+// editor for it; the result is uploaded as a new media asset and handed
+// back by its url.
 export function CoverEditorButton({onCreated}: Props) {
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [file, setFile] = useState<File | null>(null);
+    const [sourceUrl, setSourceUrl] = useState<string | null>(null);
     // Remounts the editor fresh (crop/overlay reset) for every newly picked
-    // file, including picking the same filename again after a cancel.
-    const [fileId, setFileId] = useState(0);
-    const [open, setOpen] = useState(false);
+    // photo, including picking the same one again after a cancel.
+    const [sourceId, setSourceId] = useState(0);
+    const [picking, setPicking] = useState(false);
+    const [editing, setEditing] = useState(false);
 
     return (
         <>
-            <input
-                ref={inputRef}
-                type="file"
-                accept={MEDIA_ACCEPT}
-                className="hidden"
-                onChange={(event) => {
-                    const picked = event.target.files?.[0] ?? null;
-                    event.target.value = '';
-                    if (picked) {
-                        setFile(picked);
-                        setFileId((current) => current + 1);
-                        setOpen(true);
-                    }
-                }}
-            />
             <Button
                 type="button"
                 variant="secondary"
                 size="sm"
                 icon={Wand2}
-                onClick={() => inputRef.current?.click()}
+                onClick={() => setPicking(true)}
             >
                 Utwórz okładkę z tekstury
             </Button>
+            <MediaPickerModal
+                open={picking}
+                onClose={() => setPicking(false)}
+                onSelect={(asset) => {
+                    setSourceUrl(asset.url);
+                    setSourceId((current) => current + 1);
+                    setEditing(true);
+                }}
+            />
             <CoverEditorModal
-                key={fileId}
-                open={open}
-                file={file}
-                onClose={() => setOpen(false)}
+                key={sourceId}
+                open={editing}
+                sourceUrl={sourceUrl}
+                onClose={() => setEditing(false)}
                 onCreated={onCreated}
             />
         </>

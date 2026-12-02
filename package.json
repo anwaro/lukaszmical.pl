@@ -15,7 +15,8 @@
         "db:deploy": "tsx --env-file-if-exists=.env.local scripts/db-deploy.ts",
         "db:studio": "drizzle-kit studio",
         "auth:hash": "tsx scripts/hash-password.ts",
-        "assets:upload-legacy": "tsx --env-file-if-exists=.env.local scripts/upload-legacy-assets.ts"
+        "assets:upload-legacy": "tsx --env-file-if-exists=.env.local scripts/upload-legacy-assets.ts",
+        "r2:set-cors": "tsx --env-file-if-exists=.env.local scripts/r2-set-cors.ts"
     },
     "pnpm": {
         "onlyBuiltDependencies": [
