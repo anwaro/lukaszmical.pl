@@ -18,6 +18,7 @@ export function entryFormInitialValues(initialState: EntryInput): EntryInput {
     return {
         ...initialState,
         cover: initialState.cover ?? '',
+        icon: initialState.icon ?? '',
         period: initialState.period ?? '',
         siteUrl: initialState.siteUrl ?? '',
         repoUrl: initialState.repoUrl ?? '',

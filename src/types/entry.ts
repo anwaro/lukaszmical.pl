@@ -29,6 +29,8 @@ export type EntryBase = {
     position: number;
     featured: boolean;
     cover: string | null;
+    // A case study's square icon; unused by other kinds.
+    icon: string | null;
     stack: string[];
     period: string | null;
     siteUrl: string | null;

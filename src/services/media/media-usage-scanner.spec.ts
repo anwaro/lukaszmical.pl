@@ -15,6 +15,7 @@ function entryBase(overrides: Partial<EntryBase> = {}): EntryBase {
         position: 0,
         featured: false,
         cover: null,
+        icon: null,
         stack: [],
         period: null,
         siteUrl: null,
@@ -67,6 +68,16 @@ describe('MediaUsageScanner', () => {
 
         expect(usages).toEqual([
             {entryId: 1, kind: 'case_study', slug: 'a-case-study', field: 'cover', href: '/admin/entries/1'},
+        ]);
+    });
+
+    it('finds a match on the icon field', async () => {
+        const scanner = scannerWith([entry({id: 1, icon: url})]);
+
+        const usages = await scanner.findUsages(url);
+
+        expect(usages).toEqual([
+            {entryId: 1, kind: 'case_study', slug: 'a-case-study', field: 'icon', href: '/admin/entries/1'},
         ]);
     });
 

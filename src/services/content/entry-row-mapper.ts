@@ -47,6 +47,7 @@ export function listCover(row: EntryRow): string | null {
 export const toBase = (row: EntryRow): EntryBase => ({
     ...row,
     cover: normalizeCover(row.cover),
+    icon: normalizeCover(row.icon),
 });
 
 export function toTexts(
@@ -86,6 +87,7 @@ export function toRow({texts: _texts, createdAt, ...base}: EntryInput) {
     return {
         ...base,
         cover: base.cover || null,
+        icon: base.icon || null,
         period: base.period || null,
         siteUrl: base.siteUrl || null,
         repoUrl: base.repoUrl || null,

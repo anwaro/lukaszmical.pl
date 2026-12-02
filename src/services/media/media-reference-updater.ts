@@ -7,8 +7,9 @@ const textFields = [...entryTextFields, ...entryExtraFields];
 
 type EntryStore = Pick<EntryRepository, 'listAll' | 'getById' | 'update'>;
 
-// Rewrites every reference to a media URL (cover and per-locale texts) to a
-// new one — run after an asset moves, so the entries keep pointing at it.
+// Rewrites every reference to a media URL (cover, icon, and per-locale
+// texts) to a new one — run after an asset moves, so the entries keep
+// pointing at it.
 export class MediaReferenceUpdater {
     private scanner: MediaUsageScanner;
 
@@ -55,6 +56,7 @@ export class MediaReferenceUpdater {
         return {
             ...input,
             cover: entry.cover === from ? to : entry.cover,
+            icon: entry.icon === from ? to : entry.icon,
             texts,
         };
     }

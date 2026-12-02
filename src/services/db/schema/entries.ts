@@ -29,6 +29,9 @@ export const entries = pgTable(
         position: smallint('position').default(100).notNull(),
         featured: boolean('featured').default(false).notNull(),
         cover: text('cover'),
+        // A case study's square icon (see ProductIcon); other kinds don't
+        // use it — `cover` is their share/project image instead.
+        icon: text('icon'),
         stack: text('stack').array().default([]).notNull(),
         period: text('period'),
         siteUrl: text('site_url'),

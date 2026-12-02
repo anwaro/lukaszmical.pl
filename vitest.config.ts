@@ -1,6 +1,6 @@
 import {fileURLToPath} from 'node:url';
 
-import {defineConfig} from 'vitest/config';
+import {configDefaults, defineConfig} from 'vitest/config';
 
 export default defineConfig({
     resolve: {
@@ -10,5 +10,8 @@ export default defineConfig({
     },
     test: {
         setupFiles: ['./vitest.setup.ts'],
+        // Keeps out sibling checkouts under .claude/worktrees/ — otherwise
+        // their own spec files get swept into this project's run too.
+        exclude: [...configDefaults.exclude, '**/.claude/**'],
     },
 });

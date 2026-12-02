@@ -38,7 +38,7 @@ export async function PageCaseStudies({caseStudies}: Props) {
                         className="group flex flex-wrap items-start gap-x-10 gap-y-6 rounded-[10px] border border-line bg-panel p-[clamp(20px,3vw,36px)] hover:border-edge"
                     >
                         <ProductIcon
-                            src={item.cover}
+                            src={item.icon}
                             alt={t('iconAlt', {name: item.title})}
                             name={item.title}
                             size={96}

@@ -49,7 +49,7 @@ export function contentMdxDynamicComponents(locale: Locale) {
                             </div>
                             <div className="flex flex-1 flex-col gap-5 px-5 pt-7 pb-6">
                                 <ProductIcon
-                                    src={item.cover}
+                                    src={item.icon}
                                     alt={t('iconAlt', {name: item.title})}
                                     name={item.title}
                                     size={64}
