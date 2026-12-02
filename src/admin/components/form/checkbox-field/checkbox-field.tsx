@@ -29,7 +29,8 @@ export const CheckboxField = ({children, label, className}: Props) => {
                     'peer-checked:bg-blue-600 peer-checked:ring-0',
                     'peer-focus-visible:outline-2 peer-focus-visible:outline-blue-500',
                     'peer-focus-visible:outline-offset-2 dark:bg-slate-800',
-                    'dark:ring-slate-700',
+                    'dark:ring-slate-700 dark:peer-checked:bg-blue-600',
+                    'dark:peer-checked:ring-0',
                 )}
                 aria-hidden
             >
