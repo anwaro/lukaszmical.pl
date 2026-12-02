@@ -15,6 +15,7 @@ const initialState = (kind: EntryKind): EntryInput => ({
     position: 100,
     featured: false,
     cover: '',
+    icon: '',
     stack: [],
     period: '',
     siteUrl: '',

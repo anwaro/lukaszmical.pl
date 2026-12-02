@@ -36,6 +36,7 @@ export const entryInputSchema = z.object({
     position: z.number(),
     featured: z.boolean(),
     cover: z.string().nullable(),
+    icon: z.string().nullable(),
     stack: z.array(z.string()),
     period: z.string().nullable(),
     siteUrl: z.string().nullable(),

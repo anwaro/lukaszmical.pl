@@ -55,12 +55,7 @@ export function EntryFields({locale, placeholder}: Props) {
                 <Field name="slug" placeholder="slug" />
             </FormField>
             <FormField
-                label={forEntryKind(
-                    flags,
-                    'Obraz do udostępniania',
-                    'Okładka',
-                    'Ikona (kwadrat)',
-                )}
+                label={isProject ? 'Okładka' : 'Obraz do udostępniania'}
                 help="Kliknij pole, aby wybrać z biblioteki lub wgrać nowy plik"
                 icons={[Image]}
             >
@@ -68,16 +63,33 @@ export function EntryFields({locale, placeholder}: Props) {
             </FormField>
             <div className="-mt-3 mb-5">
                 <CoverEditorButton
-                    size={isCaseStudy ? SQUARE_SIZE : SHARE_SIZE}
-                    label={forEntryKind(
-                        flags,
-                        'Utwórz obraz z tekstury',
-                        'Utwórz okładkę z tekstury',
-                        'Utwórz ikonę z tekstury',
-                    )}
+                    size={SHARE_SIZE}
+                    label={
+                        isProject
+                            ? 'Utwórz okładkę z tekstury'
+                            : 'Utwórz obraz z tekstury'
+                    }
                     onCreated={(url) => setFieldValue('cover', url)}
                 />
             </div>
+            {isCaseStudy && (
+                <>
+                    <FormField
+                        label="Ikona (kwadrat)"
+                        help="Kliknij pole, aby wybrać z biblioteki lub wgrać nowy plik"
+                        icons={[Image]}
+                    >
+                        <ImageField name="icon" />
+                    </FormField>
+                    <div className="-mt-3 mb-5">
+                        <CoverEditorButton
+                            size={SQUARE_SIZE}
+                            label="Utwórz ikonę z tekstury"
+                            onCreated={(url) => setFieldValue('icon', url)}
+                        />
+                    </div>
+                </>
+            )}
             <FormField label="Pozycja, data utworzenia">
                 <Field name="position" type="number" placeholder="Pozycja" />
                 <Field

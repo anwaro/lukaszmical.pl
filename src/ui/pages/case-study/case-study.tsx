@@ -71,7 +71,7 @@ export async function PageCaseStudy({caseStudy, position, next}: Props) {
                 </Link>
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-6">
                     <ProductIcon
-                        src={caseStudy.cover}
+                        src={caseStudy.icon}
                         alt={t('iconAlt', {name: caseStudy.title})}
                         name={caseStudy.title}
                         size={112}
@@ -113,7 +113,7 @@ export async function PageCaseStudy({caseStudy, position, next}: Props) {
                     className="group mt-[clamp(48px,7vw,96px)] flex flex-wrap items-center gap-x-7 gap-y-5 rounded-[10px] border border-line bg-panel p-[clamp(24px,4vw,40px)] hover:border-edge"
                 >
                     <ProductIcon
-                        src={next.cover}
+                        src={next.icon}
                         alt={t('iconAlt', {name: next.title})}
                         name={next.title}
                         size={72}

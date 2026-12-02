@@ -19,6 +19,7 @@ function entry(
         position: 0,
         featured: false,
         cover: null,
+        icon: null,
         stack: [],
         period: null,
         siteUrl: null,
@@ -81,6 +82,18 @@ describe('MediaReferenceUpdater', () => {
         expect(input.texts.pl.content).toBe(`<Shot src="${to}" /> ![a](${to})`);
         expect(input.texts.en.content).toBe(`![b](${to})`);
         expect(input).not.toHaveProperty('id');
+    });
+
+    it('rewrites the icon field too', async () => {
+        const {updater, repository} = updaterWith([entry({id: 4, icon: from})]);
+
+        await expect(updater.replaceUrl(from, to)).resolves.toEqual([4]);
+
+        const [, input] = repository.update.mock.calls[0] as unknown as [
+            number,
+            Entry,
+        ];
+        expect(input.icon).toBe(to);
     });
 
     it('does nothing when the url does not change', async () => {

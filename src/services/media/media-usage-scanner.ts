@@ -12,7 +12,7 @@ export type MediaUsage = {
     entryId: number;
     kind: EntryKind;
     slug: string;
-    // 'cover', or one of the per-locale text/extra fields.
+    // 'cover', 'icon', or one of the per-locale text/extra fields.
     field: string;
     locale?: Locale;
     href: string;
@@ -50,6 +50,16 @@ export class MediaUsageScanner {
                     kind: entry.kind,
                     slug: entry.slug,
                     field: 'cover',
+                    href,
+                });
+            }
+
+            if (entry.icon === url) {
+                usages.push({
+                    entryId: entry.id,
+                    kind: entry.kind,
+                    slug: entry.slug,
+                    field: 'icon',
                     href,
                 });
             }
