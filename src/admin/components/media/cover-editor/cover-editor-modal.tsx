@@ -17,10 +17,9 @@ import {
     initialCrop,
 } from '@/admin/components/media/cover-editor/cover-editor-modal-model';
 import {loadOverlayImage} from '@/admin/components/media/cover-editor/cover-overlay-pattern';
+import {useMediaUpload} from '@/admin/components/media/use-media-upload';
 import {noticeDangerClassName} from '@/admin/components/notice-class-name';
 import {Modal} from '@/admin/components/modal/modal';
-import {uploadMediaAction} from '@/admin/actions/upload-media-action';
-import {useMediaLibrary} from '@/admin/media/media-library-provider';
 
 const PREVIEW_WIDTH = 600;
 
@@ -46,34 +45,42 @@ export function CoverEditorModal({
     onClose,
     onCreated,
 }: Props) {
-    const {addAsset} = useMediaLibrary();
     const previewHeight = Math.round(size.height * (PREVIEW_WIDTH / size.width));
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const dragRef = useRef<{x: number; y: number} | null>(null);
     const [image, setImage] = useState<HTMLImageElement | null>(null);
-    const [overlayImage, setOverlayImage] = useState<HTMLImageElement | null>(
-        null,
-    );
+    const [overlayImage, setOverlayImage] = useState<HTMLImageElement | null>(null);
+    const [overlayLoadFailed, setOverlayLoadFailed] = useState(false);
     const [crop, setCrop] = useState(initialCrop);
     const [overlayEnabled, setOverlayEnabled] = useState(true);
     const [overlayOpacity, setOverlayOpacity] = useState(DEFAULT_OVERLAY_OPACITY);
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [exporting, setExporting] = useState(false);
+    const [exportError, setExportError] = useState<string | null>(null);
+    const {uploading, errors, upload} = useMediaUpload('covers', (asset) => {
+        onCreated(asset.url);
+        onClose();
+    });
+    const saving = exporting || uploading.length > 0;
+    const error = exportError ?? errors[errors.length - 1] ?? null;
 
     useEffect(() => {
         if (!sourceUrl) {
             return;
         }
         const loaded = new Image();
-        // The library's R2 domain allows this origin via CORS (see
-        // scripts/r2-set-cors.ts) — without it, the canvas below would be
-        // tainted and toBlob() would fail on export.
+        // The library's R2 domain must allow this origin via CORS — without
+        // it, the canvas below would be tainted and toBlob() would fail on
+        // export.
         loaded.crossOrigin = 'anonymous';
         loaded.onload = () => setImage(loaded);
+        loaded.onerror = () => setExportError('Nie udało się wczytać zdjęcia.');
         loaded.src = sourceUrl;
     }, [sourceUrl]);
 
     useEffect(() => {
+        if (!open) {
+            return;
+        }
         let cancelled = false;
         loadOverlayImage()
             .then((loaded) => {
@@ -81,11 +88,16 @@ export function CoverEditorModal({
                     setOverlayImage(loaded);
                 }
             })
-            .catch(() => undefined);
+            .catch(() => {
+                if (!cancelled) {
+                    setOverlayLoadFailed(true);
+                    setOverlayEnabled(false);
+                }
+            });
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [open]);
 
     useEffect(() => {
         const ctx = canvasRef.current?.getContext('2d');
@@ -129,12 +141,37 @@ export function CoverEditorModal({
         }));
     };
 
+    const zoomTo = (zoom: number) => {
+        if (!image) {
+            setCrop((current) => ({...current, zoom}));
+            return;
+        }
+        const {width, height} = coveredImageSize(
+            image.naturalWidth,
+            image.naturalHeight,
+            PREVIEW_WIDTH,
+            previewHeight,
+            zoom,
+        );
+        setCrop((current) => ({
+            zoom,
+            ...clampOffset(
+                current.offsetX,
+                current.offsetY,
+                width,
+                height,
+                PREVIEW_WIDTH,
+                previewHeight,
+            ),
+        }));
+    };
+
     const save = async () => {
         if (!image) {
             return;
         }
-        setSaving(true);
-        setError(null);
+        setExporting(true);
+        setExportError(null);
         try {
             const canvas = document.createElement('canvas');
             canvas.width = size.width;
@@ -163,22 +200,13 @@ export function CoverEditorModal({
 
             const blob = await exportCoverBlob(canvas);
             const name = coverFileName();
-            const form = new FormData();
-            form.append('file', new File([blob], name, {type: 'image/png'}), name);
-            form.append('folder', 'covers');
-
-            const result = await uploadMediaAction({status: undefined}, form);
-            if (result.status === 'success') {
-                addAsset(result.asset);
-                onCreated(result.asset.url);
-                onClose();
-            } else if (result.status === 'error') {
-                setError(result.error);
-            }
+            await upload([new File([blob], name, {type: 'image/png'})]);
         } catch (caught) {
-            setError(caught instanceof Error ? caught.message : String(caught));
+            setExportError(
+                caught instanceof Error ? caught.message : String(caught),
+            );
         } finally {
-            setSaving(false);
+            setExporting(false);
         }
     };
 
@@ -199,7 +227,17 @@ export function CoverEditorModal({
                         if (!start) {
                             return;
                         }
-                        pan(event.clientX - start.x, event.clientY - start.y);
+                        // The canvas's CSS size can be smaller than its
+                        // PREVIEW_WIDTH backing resolution (e.g. inside this
+                        // modal's width) — scale the pointer delta back into
+                        // that resolution so the drag tracks the cursor.
+                        const scale =
+                            PREVIEW_WIDTH /
+                            event.currentTarget.getBoundingClientRect().width;
+                        pan(
+                            (event.clientX - start.x) * scale,
+                            (event.clientY - start.y) * scale,
+                        );
                         dragRef.current = {x: event.clientX, y: event.clientY};
                     }}
                     onPointerUp={() => {
@@ -215,12 +253,7 @@ export function CoverEditorModal({
                         max={MAX_ZOOM}
                         step={0.01}
                         value={crop.zoom}
-                        onChange={(event) =>
-                            setCrop((current) => ({
-                                ...current,
-                                zoom: Number(event.target.value),
-                            }))
-                        }
+                        onChange={(event) => zoomTo(Number(event.target.value))}
                         className="flex-1 accent-blue-600"
                     />
                 </label>
@@ -229,11 +262,18 @@ export function CoverEditorModal({
                     <input
                         type="checkbox"
                         checked={overlayEnabled}
+                        disabled={overlayLoadFailed}
                         onChange={(event) => setOverlayEnabled(event.target.checked)}
                         className="accent-blue-600"
                     />
                     Nałóż teksturę
                 </label>
+
+                {overlayLoadFailed && (
+                    <p className={noticeDangerClassName('w-full')}>
+                        Nie udało się wczytać tekstury.
+                    </p>
+                )}
 
                 {overlayEnabled && (
                     <label className="flex w-full items-center gap-3 text-sm text-slate-600 dark:text-slate-300">

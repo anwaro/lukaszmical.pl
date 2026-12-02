@@ -49,15 +49,15 @@ export const ImageField = ({name, className, placeholder}: Props) => {
                     type="button"
                     onClick={() => setOpen(true)}
                     aria-label="Zmień obraz"
-                    className="mt-2 block cursor-pointer"
+                    className="relative mt-2 block h-20 w-40 cursor-pointer"
                 >
                     <Image
                         key={field.value}
                         src={field.value}
                         alt=""
-                        width={160}
-                        height={84}
-                        className="h-20 w-auto max-w-40 rounded-lg border border-slate-200 object-cover dark:border-slate-800"
+                        fill
+                        sizes="160px"
+                        className="rounded-lg border border-slate-200 object-contain dark:border-slate-800"
                         unoptimized={field.value.endsWith('.svg')}
                     />
                 </button>
