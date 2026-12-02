@@ -28,6 +28,17 @@ export function entryKindFlags(values: EntryInput): EntryKindFlags {
     return {isPage, isCaseStudy, isProject, isArticle};
 }
 
+// Picks the copy for the entry kind being edited — a page, a project, or
+// else (by elimination) a case study.
+export function forEntryKind<T>(
+    flags: Pick<EntryKindFlags, 'isPage' | 'isCaseStudy'>,
+    forPage: T,
+    forProject: T,
+    forCaseStudy: T,
+): T {
+    return flags.isPage ? forPage : flags.isCaseStudy ? forCaseStudy : forProject;
+}
+
 export function textFieldName(locale: Locale, field: string) {
     return `texts.${locale}.${field}`;
 }

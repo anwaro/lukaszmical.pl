@@ -4,8 +4,7 @@ import React, {useEffect, useRef, useState} from 'react';
 
 import {Button} from '@/admin/components/button/button';
 import {
-    COVER_HEIGHT,
-    COVER_WIDTH,
+    CoverSize,
     DEFAULT_OVERLAY_OPACITY,
     MAX_OVERLAY_OPACITY,
     MAX_ZOOM,
@@ -24,21 +23,31 @@ import {uploadMediaAction} from '@/admin/actions/upload-media-action';
 import {useMediaLibrary} from '@/admin/media/media-library-provider';
 
 const PREVIEW_WIDTH = 600;
-const PREVIEW_HEIGHT = Math.round(COVER_HEIGHT * (PREVIEW_WIDTH / COVER_WIDTH));
 
 type Props = {
     open: boolean;
     sourceUrl: string | null;
+    // The exported image's pixel size — e.g. the 1200x630 share size for a
+    // project/page, or a square for a case study's icon.
+    size: CoverSize;
+    title: string;
     onClose: () => void;
     onCreated: (url: string) => void;
 };
 
-// Crops a photo picked from the media library to the project cover's share
-// size and lets the texture overlay (see cover-overlay-pattern.ts) be
-// toggled on top of it; "Zastosuj" exports the result and uploads it as a
-// new media asset.
-export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
+// Crops a photo picked from the media library to `size` and lets the
+// texture overlay (see cover-overlay-pattern.ts) be toggled on top of it;
+// "Zastosuj" exports the result and uploads it as a new media asset.
+export function CoverEditorModal({
+    open,
+    sourceUrl,
+    size,
+    title,
+    onClose,
+    onCreated,
+}: Props) {
     const {addAsset} = useMediaLibrary();
+    const previewHeight = Math.round(size.height * (PREVIEW_WIDTH / size.width));
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const dragRef = useRef<{x: number; y: number} | null>(null);
     const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -90,11 +99,11 @@ export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
             image.naturalHeight,
             crop,
             PREVIEW_WIDTH,
-            PREVIEW_HEIGHT,
+            previewHeight,
             {enabled: overlayEnabled, opacity: overlayOpacity},
             overlayImage,
         );
-    }, [image, crop, overlayEnabled, overlayOpacity, overlayImage]);
+    }, [image, crop, overlayEnabled, overlayOpacity, overlayImage, previewHeight]);
 
     const pan = (dx: number, dy: number) => {
         if (!image) {
@@ -104,7 +113,7 @@ export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
             image.naturalWidth,
             image.naturalHeight,
             PREVIEW_WIDTH,
-            PREVIEW_HEIGHT,
+            previewHeight,
             crop.zoom,
         );
         setCrop((current) => ({
@@ -115,7 +124,7 @@ export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
                 width,
                 height,
                 PREVIEW_WIDTH,
-                PREVIEW_HEIGHT,
+                previewHeight,
             ),
         }));
     };
@@ -128,14 +137,14 @@ export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
         setError(null);
         try {
             const canvas = document.createElement('canvas');
-            canvas.width = COVER_WIDTH;
-            canvas.height = COVER_HEIGHT;
+            canvas.width = size.width;
+            canvas.height = size.height;
             const ctx = canvas.getContext('2d');
             if (!ctx) {
                 throw new Error('Canvas niedostępny');
             }
 
-            const scale = COVER_WIDTH / PREVIEW_WIDTH;
+            const scale = size.width / PREVIEW_WIDTH;
             drawCover(
                 ctx,
                 image,
@@ -146,8 +155,8 @@ export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
                     offsetX: crop.offsetX * scale,
                     offsetY: crop.offsetY * scale,
                 },
-                COVER_WIDTH,
-                COVER_HEIGHT,
+                size.width,
+                size.height,
                 {enabled: overlayEnabled, opacity: overlayOpacity},
                 overlayImage,
             );
@@ -174,12 +183,12 @@ export function CoverEditorModal({open, sourceUrl, onClose, onCreated}: Props) {
     };
 
     return (
-        <Modal open={open} onClose={onClose} title="Utwórz okładkę">
+        <Modal open={open} onClose={onClose} title={title}>
             <div className="flex flex-col items-center gap-4">
                 <canvas
                     ref={canvasRef}
                     width={PREVIEW_WIDTH}
-                    height={PREVIEW_HEIGHT}
+                    height={previewHeight}
                     className="max-w-full cursor-grab touch-none rounded-lg border border-slate-200 active:cursor-grabbing dark:border-slate-800"
                     onPointerDown={(event) => {
                         dragRef.current = {x: event.clientX, y: event.clientY};

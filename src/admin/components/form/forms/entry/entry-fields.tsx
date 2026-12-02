@@ -11,10 +11,11 @@ import Divider from '@/admin/components/divider';
 import {MdxFieldLoader} from '@/admin/components/form/mdx-field/mdx-field-loader';
 import {ImageField} from '@/admin/components/form/image-field/image-field';
 import {CoverEditorButton} from '@/admin/components/media/cover-editor/cover-editor-button';
+import {SHARE_SIZE, SQUARE_SIZE} from '@/admin/components/media/cover-editor/cover-editor-modal-model';
 import {CheckboxFieldGroup} from '@/admin/components/form/checkbox-field/checkbox-field-group';
 import {CheckboxField} from '@/admin/components/form/checkbox-field/checkbox-field';
 
-import {contentHelp, entryKindFlags, presentationLabels, textFieldName} from './entry-fields-model';
+import {contentHelp, entryKindFlags, forEntryKind, presentationLabels, textFieldName} from './entry-fields-model';
 import {CaseStudyFields} from './case-study-fields';
 import {ListField} from './list-field';
 
@@ -36,43 +37,47 @@ type Props = {
 
 export function EntryFields({locale, placeholder}: Props) {
     const {values, setFieldValue} = useFormikContext<EntryInput>();
-    const {isPage, isCaseStudy, isProject, isArticle} = entryKindFlags(values);
+    const flags = entryKindFlags(values);
+    const {isPage, isCaseStudy, isProject, isArticle} = flags;
     const text = (field: string) => textFieldName(locale, field);
 
     return (
         <>
             <FormField
                 label="Slug"
-                help={
-                    isPage
-                        ? `Adres strony: /<slug>. „${HOMEPAGE_SLUG}” to strona główna.`
-                        : isCaseStudy
-                          ? 'Adres strony: /case-studies/<slug>'
-                          : 'Adres strony: /projects/<slug>; dla aplikacji także jej folder w public/projects'
-                }
+                help={forEntryKind(
+                    flags,
+                    `Adres strony: /<slug>. „${HOMEPAGE_SLUG}” to strona główna.`,
+                    'Adres strony: /projects/<slug>; dla aplikacji także jej folder w public/projects',
+                    'Adres strony: /case-studies/<slug>',
+                )}
             >
                 <Field name="slug" placeholder="slug" />
             </FormField>
             <FormField
-                label={
-                    isPage
-                        ? 'Obraz do udostępniania'
-                        : isCaseStudy
-                          ? 'Ikona (kwadrat)'
-                          : 'Okładka'
-                }
+                label={forEntryKind(
+                    flags,
+                    'Obraz do udostępniania',
+                    'Okładka',
+                    'Ikona (kwadrat)',
+                )}
                 help="Kliknij pole, aby wybrać z biblioteki lub wgrać nowy plik"
                 icons={[Image]}
             >
                 <ImageField name="cover" placeholder={placeholder} />
             </FormField>
-            {isProject && (
-                <div className="-mt-3 mb-5">
-                    <CoverEditorButton
-                        onCreated={(url) => setFieldValue('cover', url)}
-                    />
-                </div>
-            )}
+            <div className="-mt-3 mb-5">
+                <CoverEditorButton
+                    size={isCaseStudy ? SQUARE_SIZE : SHARE_SIZE}
+                    label={forEntryKind(
+                        flags,
+                        'Utwórz obraz z tekstury',
+                        'Utwórz okładkę z tekstury',
+                        'Utwórz ikonę z tekstury',
+                    )}
+                    onCreated={(url) => setFieldValue('cover', url)}
+                />
+            </div>
             <FormField label="Pozycja, data utworzenia">
                 <Field name="position" type="number" placeholder="Pozycja" />
                 <Field

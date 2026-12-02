@@ -6,16 +6,20 @@ import {Wand2} from 'lucide-react';
 
 import {Button} from '@/admin/components/button/button';
 import {CoverEditorModal} from '@/admin/components/media/cover-editor/cover-editor-modal';
+import {CoverSize} from '@/admin/components/media/cover-editor/cover-editor-modal-model';
 import {MediaPickerModal} from '@/admin/components/media/media-picker-modal';
 
 type Props = {
+    size: CoverSize;
+    // What's being created — shown on the button and as the editor's title.
+    label: string;
     onCreated: (url: string) => void;
 };
 
 // Picks a photo from the media library, then opens the cropper/overlay
 // editor for it; the result is uploaded as a new media asset and handed
 // back by its url.
-export function CoverEditorButton({onCreated}: Props) {
+export function CoverEditorButton({size, label, onCreated}: Props) {
     const [sourceUrl, setSourceUrl] = useState<string | null>(null);
     // Remounts the editor fresh (crop/overlay reset) for every newly picked
     // photo, including picking the same one again after a cancel.
@@ -32,7 +36,7 @@ export function CoverEditorButton({onCreated}: Props) {
                 icon={Wand2}
                 onClick={() => setPicking(true)}
             >
-                Utwórz okładkę z tekstury
+                {label}
             </Button>
             <MediaPickerModal
                 open={picking}
@@ -47,6 +51,8 @@ export function CoverEditorButton({onCreated}: Props) {
                 key={sourceId}
                 open={editing}
                 sourceUrl={sourceUrl}
+                size={size}
+                title={label}
                 onClose={() => setEditing(false)}
                 onCreated={onCreated}
             />

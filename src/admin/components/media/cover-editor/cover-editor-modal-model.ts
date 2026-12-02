@@ -1,8 +1,13 @@
 import {drawCoverOverlay} from '@/admin/components/media/cover-editor/cover-overlay-pattern';
 
-// The standard social-share size (same ratio as src/app/opengraph-image.tsx).
-export const COVER_WIDTH = 1200;
-export const COVER_HEIGHT = 630;
+export type CoverSize = {width: number; height: number};
+
+// The standard social-share size (same ratio as src/app/opengraph-image.tsx)
+// — for a project's cover or a page's share image.
+export const SHARE_SIZE: CoverSize = {width: 1200, height: 630};
+// A case study's icon is rendered square (see ProductIcon in site-parts.tsx);
+// 1200px keeps it as sharp as the share size at its largest display size.
+export const SQUARE_SIZE: CoverSize = {width: 1200, height: 1200};
 
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 3;
