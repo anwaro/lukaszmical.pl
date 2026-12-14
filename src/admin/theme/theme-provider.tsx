@@ -61,7 +61,7 @@ export function ThemeProvider({initialTheme, className, children}: Props) {
         <ThemeContext.Provider value={{theme, toggle}}>
             <div
                 className={clsx(
-                    'admin-root min-h-screen bg-slate-50 text-sm/5 text-slate-900',
+                    'admin-root min-h-screen overflow-x-hidden bg-slate-50 text-sm/5 text-slate-900',
                     'antialiased dark:bg-slate-950 dark:text-white',
                     'font-(family-name:--font-geist)',
                     className,
