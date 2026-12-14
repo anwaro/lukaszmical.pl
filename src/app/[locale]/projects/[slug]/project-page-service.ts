@@ -8,7 +8,7 @@ import {getLocalizedEntry, listEntries} from '@/services/content/entry-store';
 import {resolveEntryVisibility} from '@/services/content/entry-visibility';
 import {LocalProjectService} from '@/services/local-project-service';
 import {ProjectRenderer} from '@/services/project-renderer';
-import {LocalizedEntry, EntryListItem} from '@/types/entry';
+import {EntryBase, LocalizedEntry, EntryListItem} from '@/types/entry';
 import {Locale} from '@/types/locale';
 import {draftMetadata, entryJsonLd, entryMetadata} from '@/utils/seo';
 
@@ -16,6 +16,24 @@ import {draftMetadata, entryJsonLd, entryMetadata} from '@/utils/seo';
 const getProject = cache((slug: string, locale: Locale) =>
     getLocalizedEntry('project', slug, locale),
 );
+
+// The legacy "app" bundles are read from disk — uncached filesystem reads at
+// render time block prerendering the same way a stray `fetch` would. They
+// only change on redeploy, so caching them indefinitely (no tag, nothing
+// ever invalidates it) is safe.
+async function renderLocalProjectHtml(
+    project: Pick<EntryBase, 'slug' | 'options'>,
+): Promise<string | undefined> {
+    'use cache';
+    const localProject = await new LocalProjectService().toLocalProject(
+        project,
+        true,
+    );
+    if (!localProject) {
+        return undefined;
+    }
+    return new ProjectRenderer().render(localProject, true);
+}
 
 // How many other projects the write-up page links to.
 const OTHERS_LIMIT = 3;
@@ -96,17 +114,12 @@ export class ProjectPageService {
             return {presentation: 'article', project, others, jsonLd};
         }
 
-        const localProject = await new LocalProjectService().toLocalProject(
-            project,
-            true,
-        );
+        const html = await renderLocalProjectHtml(project);
 
-        if (!localProject) {
+        if (!html) {
             console.log('localProject not found');
             notFound();
         }
-
-        const html = await new ProjectRenderer().render(localProject, true);
 
         return {presentation: 'iframe', html, jsonLd};
     }
