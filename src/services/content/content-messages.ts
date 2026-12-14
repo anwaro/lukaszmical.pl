@@ -7,6 +7,7 @@ export const messageNamespaces = [
     'common',
     'caseStudies',
     'projects',
+    'errors',
 ] as const;
 
 // Default messages shipped with the code. The CMS (`translations` table)
