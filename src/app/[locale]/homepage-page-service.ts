@@ -27,4 +27,10 @@ export class HomepagePageService {
     async getVisibleEntry(locale: Locale) {
         return resolveEntryVisibility(await getHomepage(locale));
     }
+
+    // For `/preview`: the entry whatever its published state, no visibility
+    // check — that route is gated by its own admin-only layout instead.
+    async getPreviewEntry(locale: Locale) {
+        return getHomepage(locale);
+    }
 }

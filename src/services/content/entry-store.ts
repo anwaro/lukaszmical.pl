@@ -9,7 +9,8 @@ import {EntryListFilter, EntryRepository} from './repository-entry';
 // Cached reads of entries for the public site, shared across requests and
 // expired by every admin write through CONTENT_TAG. Without it each page view
 // (a language switch included) queries the database again. Drafts are cached
-// too — who may see them is decided per request by `resolveEntryVisibility`.
+// too — the public routes filter them out via `resolveEntryVisibility`; the
+// `/preview` routes read the same cache to show them to the admin.
 
 async function getCachedLocalized(
     kind: EntryKind,

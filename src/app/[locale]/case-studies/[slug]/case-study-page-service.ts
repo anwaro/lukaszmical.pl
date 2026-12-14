@@ -36,6 +36,12 @@ export class CaseStudyPageService {
         return resolveEntryVisibility(await getCaseStudy(slug, locale));
     }
 
+    // For `/preview`: the entry whatever its published state, no visibility
+    // check — that route is gated by its own admin-only layout instead.
+    async getPreviewEntry(slug: string, locale: Locale) {
+        return getCaseStudy(slug, locale);
+    }
+
     getJsonLd(caseStudy: LocalizedEntry, slug: string, locale: Locale) {
         return entryJsonLd(caseStudy, locale, `/case-studies/${slug}`);
     }
