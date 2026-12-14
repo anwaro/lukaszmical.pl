@@ -38,4 +38,10 @@ export class StaticPageService {
     async getVisibleEntry(slug: string, locale: Locale) {
         return resolveEntryVisibility(await getPage(slug, locale));
     }
+
+    // For `/preview`: the entry whatever its published state, no visibility
+    // check — that route is gated by its own admin-only layout instead.
+    async getPreviewEntry(slug: string, locale: Locale) {
+        return getPage(slug, locale);
+    }
 }

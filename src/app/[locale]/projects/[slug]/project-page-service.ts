@@ -50,12 +50,35 @@ export class ProjectPageService {
     // or `redirect()` itself (never returning) for the cases that aren't a
     // page to render.
     async resolve(slug: string, locale: Locale): Promise<ProjectPageResolution> {
-        const project = await resolveEntryVisibility(await getProject(slug, locale));
+        const project = resolveEntryVisibility(await getProject(slug, locale));
 
         if (!project) {
             notFound();
         }
 
+        return this.resolveEntry(project, slug, locale);
+    }
+
+    // For `/preview`: resolves whatever the entry's published state, no
+    // visibility check — that route is gated by its own admin-only layout.
+    async resolvePreview(
+        slug: string,
+        locale: Locale,
+    ): Promise<ProjectPageResolution> {
+        const project = await getProject(slug, locale);
+
+        if (!project) {
+            notFound();
+        }
+
+        return this.resolveEntry(project, slug, locale);
+    }
+
+    private async resolveEntry(
+        project: LocalizedEntry,
+        slug: string,
+        locale: Locale,
+    ): Promise<ProjectPageResolution> {
         if (project.presentation === 'link') {
             if (!project.linkUrl) {
                 notFound();

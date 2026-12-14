@@ -22,13 +22,6 @@ type Props = {
 
 const service = new ProjectPageService();
 
-// A slug outside the list below (a new project since the last build, a
-// draft, a typo) still renders on demand — `dynamicParams` defaults to
-// `true`. That fallback render can reach the cookie read in
-// `resolveEntryVisibility`'s draft branch, which Next otherwise refuses to
-// serve from an unenumerated dynamic segment; `instant = false` allows it.
-export const instant = false;
-
 // Prerenders every published project for both locales. `toSlugParams`
 // falls back to a placeholder when there are none yet — Cache Components
 // won't build a route whose generateStaticParams returns an empty array.
