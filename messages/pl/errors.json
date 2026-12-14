@@ -1,0 +1,16 @@
+{
+    "notFound": {
+        "title": "Łukasz Micał | 404",
+        "command": "cd ./ta-strona",
+        "output": "bash: cd: ./ta-strona: Nie ma takiego pliku ani katalogu",
+        "description": "Strona, której szukasz, nie istnieje albo została przeniesiona.",
+        "cta": "cd ~"
+    },
+    "serverError": {
+        "command": "systemctl status lukaszmical.pl",
+        "output": "● lukaszmical.pl.service — failed (Result: exit-code)",
+        "description": "Coś poszło nie tak po stronie serwera. Spróbuj ponownie za chwilę.",
+        "retry": "spróbuj ponownie",
+        "cta": "cd ~"
+    }
+}
